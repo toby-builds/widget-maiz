@@ -66,9 +66,12 @@ jobs:
           if test -c /dev/kvm; then sudo chmod 666 /dev/kvm; fi
 
       - name: Emulador y captura
+        id: emulador
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 31
+          emulator-boot-timeout: 900
           target: google_apis
           arch: x86_64
           disable-animations: true
@@ -99,6 +102,28 @@ jobs:
             adb shell uiautomator dump /sdcard/c.xml >/dev/null 2>&1 || true
             adb pull /sdcard/c.xml evidencia/ui-captura.xml >/dev/null 2>&1 || true
             adb shell dumpsys package com.tobybuilds.widgetmaiz | grep -m2 'versionName\|versionCode' > evidencia/version.txt || true
+
+      - name: Diagnostico del emulador
+        if: always()
+        run: |
+          set -uo pipefail
+          mkdir -p evidencia
+          {
+            echo "resultado del paso del emulador: ${{ steps.emulador.outcome }}"
+            echo "--- /dev/kvm"
+            ls -l /dev/kvm 2>&1 || true
+            echo "--- adb devices"
+            adb devices 2>&1 || true
+            echo "--- adb version"
+            adb version 2>&1 || true
+            echo "--- avd"
+            ls -l "$HOME/.android/avd" 2>&1 || true
+            echo "--- boot"
+            adb shell getprop sys.boot_completed 2>&1 || true
+            echo "--- paquete instalado"
+            adb shell pm list packages 2>&1 | grep tobybuilds || true
+          } > evidencia/diagnostico.txt 2>&1
+          cat evidencia/diagnostico.txt
 
       - name: Guardar la evidencia
         if: always()
