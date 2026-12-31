@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="@dimen/relleno_horizontal">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/seccion_permisos"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/texto_estado_permisos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/aire_rotulo_arriba"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/boton_solicitar_permisos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/relleno_horizontal"
+            android:text="@string/boton_conceder_permisos" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/seccion_tema"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/grupo_tema"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/aire_rotulo_arriba">
+
+            <RadioButton
+                android:id="@+id/opcion_tema_automatico"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/tema_automatico" />
+
+            <RadioButton
+                android:id="@+id/opcion_tema_claro"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/tema_claro" />
+
+            <RadioButton
+                android:id="@+id/opcion_tema_oscuro"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/tema_oscuro" />
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/seccion_tamano"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/grupo_tamano"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/aire_rotulo_arriba">
+
+            <RadioButton
+                android:id="@+id/opcion_tamano_normal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/tamano_normal" />
+
+            <RadioButton
+                android:id="@+id/opcion_tamano_grande"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/tamano_grande" />
+        </RadioGroup>
+
+    </LinearLayout>
+</ScrollView>
