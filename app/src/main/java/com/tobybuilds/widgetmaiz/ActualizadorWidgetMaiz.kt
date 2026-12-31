@@ -181,26 +181,23 @@ object ActualizadorWidgetMaiz {
 
         val filasQueCaben = maxOf(disponible / filaMedia, 6)
 
-        var eventos = minOf(eventosColumna, topeEventos, filasQueCaben)
-        var recordatorios = minOf(recordatoriosColumna, topeRecordatorios, filasQueCaben - eventos)
-
-        // Minimo de recordatorios contando el de la banda.
-        val recordatoriosVisibles = recordatorios + if (recordatorioProximo != null) 1 else 0
-        if (recordatoriosVisibles < MINIMO_RECORDATORIOS &&
-            datos.resultadoRecordatorios.recordatorios.size >= MINIMO_RECORDATORIOS
-        ) {
-            val hacenFalta = MINIMO_RECORDATORIOS - (if (recordatorioProximo != null) 1 else 0)
-            val eventosMenos = (filasQueCaben - hacenFalta).coerceAtLeast(0)
-            if (eventosMenos < eventos && eventosMenos >= 3) {
-                eventos = eventosMenos
-                recordatorios = minOf(recordatoriosColumna, topeRecordatorios, filasQueCaben - eventos)
-            }
+        // Regla de Toby: las dos columnas con el mismo numero de filas.
+        // Si hay cinco partidos y cinco recordatorios, se ven cinco y cinco.
+        val parejas = minOf(
+            eventosColumna,
+            recordatoriosColumna,
+            topeEventos,
+            topeRecordatorios,
+            filasQueCaben / 2,
+            MAXIMO_EVENTOS
+        )
+        // Si no hay recordatorios ese dia, la columna izquierda usa todo el alto disponible.
+        val eventos = if (recordatoriosColumna == 0) {
+            minOf(eventosColumna, topeEventos, filasQueCaben, MAXIMO_EVENTOS)
+        } else {
+            parejas
         }
-        if (recordatorios < 0) recordatorios = 0
-        if (recordatorios == 0 && recordatoriosColumna > 0 && eventos > 1) {
-            eventos -= 1
-            recordatorios = 1
-        }
+        val recordatorios = if (recordatoriosColumna == 0) 0 else parejas
 
         val filas = eventos + recordatorios
         val altoFila = if (filas > 0) (disponible.toFloat() / filas) else 0f
