@@ -19,6 +19,29 @@ object ActualizadorWidgetMaiz {
 
     private const val ETIQUETA = "WidgetMaiz"
 
+    private fun limitesPara(gestor: AppWidgetManager, id: Int): Pair<Int, Int> {
+        val opciones = gestor.getAppWidgetOptions(id)
+        val altoMin = opciones.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 180)
+        val altoMax = opciones.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, altoMin)
+        val alto = if (altoMax > altoMin) altoMax else altoMin
+        val eventos = when {
+            alto >= 300 -> 6
+            alto >= 220 -> 4
+            alto >= 150 -> 3
+            else -> 2
+        }
+        val recordatorios = when {
+            alto >= 340 -> 4
+            alto >= 200 -> 2
+            else -> 1
+        }
+        Log.i(ETIQUETA, "widget " + id + " alto=" + alto + "dp eventos=" + eventos + " recordatorios=" + recordatorios)
+        return eventos to recordatorios
+    }
+
+    private fun formatearHora(millis: Long): String =
+        SimpleDateFormat("h:mm a", Locale("es", "ES")).format(Date(millis))
+
     private fun vistasDeRespaldo(contexto: Context): RemoteViews {
         val vistas = RemoteViews(contexto.packageName, R.layout.widget_minimo)
         return vistas
@@ -123,14 +146,15 @@ object ActualizadorWidgetMaiz {
         val datos = repositorio.cargarDatos()
         val preferencias = PreferenciasWidgetMaiz(contexto)
 
-        ids.forEach { _ ->
+        ids.forEach { id ->
+            val limites = limitesPara(gestor, id)
             val vistas = try {
-                construirVistas(contexto, datos, preferencias)
+                construirVistas(contexto, datos, preferencias, limites.first, limites.second)
             } catch (t: Throwable) {
                 Log.e(ETIQUETA, "No se pudo construir el widget; uso la vista de respaldo", t)
                 vistasDeRespaldo(contexto)
             }
-            gestor.updateAppWidget(ids, vistas)
+            gestor.updateAppWidget(id, vistas)
         }
 
         ProgramadorRefresco.programarSiguienteAlarma(contexto, datos)
@@ -139,7 +163,9 @@ object ActualizadorWidgetMaiz {
     private fun construirVistas(
         contexto: Context,
         datos: DatosWidgetMaiz,
-        preferencias: PreferenciasWidgetMaiz
+        preferencias: PreferenciasWidgetMaiz,
+        maxEventos: Int,
+        maxRecordatorios: Int
     ): RemoteViews {
         val vistas = RemoteViews(contexto.packageName, R.layout.widget_panel)
 
@@ -189,8 +215,8 @@ object ActualizadorWidgetMaiz {
         vistas.setTextColor(R.id.rotulo_recordatorios, colorSecundario)
         vistas.setTextViewTextSize(R.id.rotulo_recordatorios, TypedValue.COMPLEX_UNIT_PX, tamRotulo)
 
-        poblarEventos(contexto, vistas, datos.resultadoEventos, colorTexto, colorSecundario, tamTitulo, tamHora, tamVacio, esOscuro)
-        poblarRecordatorios(contexto, vistas, datos.resultadoRecordatorios, colorTexto, colorSecundario, tamTitulo, tamHora, tamVacio, esOscuro)
+        poblarEventos(contexto, vistas, datos.resultadoEventos, colorTexto, colorSecundario, tamTitulo, tamHora, tamVacio, esOscuro, maxEventos)
+        poblarRecordatorios(contexto, vistas, datos.resultadoRecordatorios, colorTexto, colorSecundario, tamTitulo, tamHora, tamVacio, esOscuro, maxRecordatorios)
 
         return vistas
     }
@@ -204,7 +230,8 @@ object ActualizadorWidgetMaiz {
         tamTitulo: Float,
         tamHora: Float,
         tamVacio: Float,
-        esOscuro: Boolean
+        esOscuro: Boolean,
+        maximo: Int
     ) {
         if (!resultado.tienePermiso) {
             vistas.setViewVisibility(R.id.mensaje_eventos, View.VISIBLE)
@@ -235,11 +262,10 @@ object ActualizadorWidgetMaiz {
         }
 
         vistas.setViewVisibility(R.id.mensaje_eventos, View.GONE)
-        val formatoHora = SimpleDateFormat("HH:mm", Locale("es", "ES"))
         val recursoCheck = if (esOscuro) R.drawable.icono_terminar_oscuro else R.drawable.icono_terminar_claro
 
         for (indice in 0 until ConstantesWidgetMaiz.MAX_FILAS_EVENTOS) {
-            if (indice < resultado.eventos.size) {
+            if (indice < resultado.eventos.size && indice < maximo) {
                 val evento = resultado.eventos[indice]
                 vistas.setViewVisibility(idsFilasEventos[indice], View.VISIBLE)
                 vistas.setInt(idsBarrasEventos[indice], "setBackgroundColor", evento.color)
@@ -251,7 +277,7 @@ object ActualizadorWidgetMaiz {
                 val textoHora = if (evento.todoElDia) {
                     contexto.getString(R.string.todo_el_dia)
                 } else {
-                    formatoHora.format(Date(evento.inicio))
+                    formatearHora(evento.inicio)
                 }
                 vistas.setTextViewText(idsHorasEventos[indice], textoHora)
                 vistas.setTextColor(idsHorasEventos[indice], colorSecundario)
@@ -282,7 +308,8 @@ object ActualizadorWidgetMaiz {
         tamTitulo: Float,
         tamHora: Float,
         tamVacio: Float,
-        esOscuro: Boolean
+        esOscuro: Boolean,
+        maximo: Int
     ) {
         if (!resultado.tienePermiso) {
             vistas.setViewVisibility(R.id.mensaje_recordatorios, View.VISIBLE)
@@ -313,11 +340,10 @@ object ActualizadorWidgetMaiz {
         }
 
         vistas.setViewVisibility(R.id.mensaje_recordatorios, View.GONE)
-        val formatoHora = SimpleDateFormat("HH:mm", Locale("es", "ES"))
         val recursoCasilla = if (esOscuro) R.drawable.casilla_circular_oscuro else R.drawable.casilla_circular_claro
 
         for (indice in 0 until ConstantesWidgetMaiz.MAX_FILAS_RECORDATORIOS) {
-            if (indice < resultado.recordatorios.size) {
+            if (indice < resultado.recordatorios.size && indice < maximo) {
                 val recordatorio = resultado.recordatorios[indice]
                 vistas.setViewVisibility(idsFilasRecordatorios[indice], View.VISIBLE)
                 vistas.setImageViewResource(idsCasillasRecordatorios[indice], recursoCasilla)
@@ -329,7 +355,7 @@ object ActualizadorWidgetMaiz {
                     recordatorio.fechaLimite == 0L -> ""
                     recordatorio.todoElDia -> contexto.getString(R.string.todo_el_dia)
     
-                else -> formatoHora.format(Date(recordatorio.fechaLimite))
+                else -> formatearHora(recordatorio.fechaLimite)
                 }
                 vistas.setTextViewText(idsHorasRecordatorios[indice], textoHora)
                 vistas.setTextColor(idsHorasRecordatorios[indice], colorSecundario)
