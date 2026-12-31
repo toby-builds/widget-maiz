@@ -1,0 +1,460 @@
+package com.tobybuilds.widgetmaiz
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.res.Configuration
+import android.util.Log
+import android.util.TypedValue
+import android.view.View
+import android.widget.RemoteViews
+import androidx.core.content.ContextCompat
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+
+/**
+ * El widget del mosaico (A2): cuadricula de modulos con la hora y el clima, cuatro
+ * acciones rapidas, recordatorios, la tira de la semana, los partidos y el versiculo
+ * del dia al pie. Mismos datos y mismas reglas de reparto que el widget de columnas.
+ *
+ * Tres formas, segun el tamaño que reporta el lanzador:
+ *   breve     (alto < 200dp)  fecha, clima y lo que viene
+ *   mediano   (sin sitio para todo)  sin la semana ni los partidos
+ *   grande    el mosaico completo
+ */
+object ActualizadorMosaico {
+
+    private const val ETIQUETA = "WidgetMaizMosaico"
+    private const val ALTO_MINIMO_GRANDE = 290
+    private const val ANCHO_MINIMO_GRANDE = 340
+    private const val ALTO_MINIMO_MEDIANO = 200
+    private const val MAXIMO_PARTIDOS = 6
+    private const val MAXIMO_RECORDATORIOS = 4
+
+    private val idsRecTitulo = intArrayOf(
+        R.id.rec_titulo_0, R.id.rec_titulo_1, R.id.rec_titulo_2, R.id.rec_titulo_3
+    )
+    private val idsRecHora = intArrayOf(
+        R.id.rec_hora_0, R.id.rec_hora_1, R.id.rec_hora_2, R.id.rec_hora_3
+    )
+    private val idsRecFila = intArrayOf(
+        R.id.rec_fila_0, R.id.rec_fila_1, R.id.rec_fila_2, R.id.rec_fila_3
+    )
+    private val idsRecBarra = intArrayOf(
+        R.id.rec_barra_0, R.id.rec_barra_1, R.id.rec_barra_2, R.id.rec_barra_3
+    )
+    private val idsPartidoFila = intArrayOf(
+        R.id.partido_fila_0, R.id.partido_fila_1, R.id.partido_fila_2,
+        R.id.partido_fila_3, R.id.partido_fila_4, R.id.partido_fila_5
+    )
+    private val idsPartidoEmoji = intArrayOf(
+        R.id.partido_emoji_0, R.id.partido_emoji_1, R.id.partido_emoji_2,
+        R.id.partido_emoji_3, R.id.partido_emoji_4, R.id.partido_emoji_5
+    )
+    private val idsPartidoTitulo = intArrayOf(
+        R.id.partido_titulo_0, R.id.partido_titulo_1, R.id.partido_titulo_2,
+        R.id.partido_titulo_3, R.id.partido_titulo_4, R.id.partido_titulo_5
+    )
+    private val idsPartidoHora = intArrayOf(
+        R.id.partido_hora_0, R.id.partido_hora_1, R.id.partido_hora_2,
+        R.id.partido_hora_3, R.id.partido_hora_4, R.id.partido_hora_5
+    )
+    private val idsDiaCelda = intArrayOf(
+        R.id.dia_celda_0, R.id.dia_celda_1, R.id.dia_celda_2, R.id.dia_celda_3,
+        R.id.dia_celda_4, R.id.dia_celda_5, R.id.dia_celda_6
+    )
+    private val idsDiaLetra = intArrayOf(
+        R.id.dia_letra_0, R.id.dia_letra_1, R.id.dia_letra_2, R.id.dia_letra_3,
+        R.id.dia_letra_4, R.id.dia_letra_5, R.id.dia_letra_6
+    )
+    private val idsDiaNumero = intArrayOf(
+        R.id.dia_numero_0, R.id.dia_numero_1, R.id.dia_numero_2, R.id.dia_numero_3,
+        R.id.dia_numero_4, R.id.dia_numero_5, R.id.dia_numero_6
+    )
+    private val idsDiaPunto = intArrayOf(
+        R.id.dia_punto_0, R.id.dia_punto_1, R.id.dia_punto_2, R.id.dia_punto_3,
+        R.id.dia_punto_4, R.id.dia_punto_5, R.id.dia_punto_6
+    )
+
+    data class Forma(val breve: Boolean, val grande: Boolean)
+
+    fun actualizarTodos(contexto: Context) {
+        val gestor = AppWidgetManager.getInstance(contexto)
+        val ids = gestor.getAppWidgetIds(ComponentName(contexto, ProveedorWidgetMosaico::class.java))
+        if (ids.isEmpty()) return
+
+        val repositorio = RepositorioWidgetMaiz(contexto)
+        val datos = repositorio.cargarDatos()
+        val preferencias = PreferenciasWidgetMaiz(contexto)
+        try {
+            ClienteClima.actualizarSiToca(contexto)
+        } catch (t: Throwable) {
+            Log.e(ETIQUETA, "Fallo el clima", t)
+        }
+
+        ids.forEach { id ->
+            val opciones = gestor.getAppWidgetOptions(id)
+            val alto = opciones.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 300)
+            val ancho = opciones.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 330)
+            val forma = formaPara(alto, ancho)
+            val vistas = try {
+                construirVistas(contexto, datos, preferencias, forma)
+            } catch (t: Throwable) {
+                Log.e(ETIQUETA, "No pude pintar el mosaico", t)
+                RemoteViews(contexto.packageName, R.layout.widget_minimo)
+            }
+            gestor.updateAppWidget(id, vistas)
+            Log.i(ETIQUETA, "mosaico " + id + " ancho=" + ancho + " alto=" + alto +
+                " breve=" + forma.breve + " grande=" + forma.grande)
+        }
+    }
+
+    fun formaPara(alto: Int, ancho: Int): Forma = when {
+        alto < ALTO_MINIMO_MEDIANO -> Forma(breve = true, grande = false)
+        alto >= ALTO_MINIMO_GRANDE && ancho >= ANCHO_MINIMO_GRANDE -> Forma(breve = false, grande = true)
+        else -> Forma(breve = false, grande = false)
+    }
+
+    private fun hora(millis: Long): String =
+        SimpleDateFormat("h:mm a", Locale("es", "ES")).format(Date(millis))
+
+    private fun fechaHoy(): String {
+        val formato = SimpleDateFormat("EEEE, d 'de' MMMM", Locale("es", "ES"))
+        val texto = formato.format(Date())
+        return texto.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale("es", "ES")) else it.toString() }
+    }
+
+    private fun proximo(
+        eventos: List<EventoWidgetMaiz>,
+        recordatorios: List<RecordatorioWidgetMaiz>,
+        ahora: Long
+    ): Triple<EventoWidgetMaiz?, RecordatorioWidgetMaiz?, Long> {
+        val evento = eventos.filter { it.fin >= ahora }.minByOrNull { it.inicio }
+        val recordatorio = recordatorios
+            .filter { it.fechaLimite == 0L || it.fechaLimite >= ahora }
+            .minByOrNull { if (it.fechaLimite == 0L) Long.MAX_VALUE else it.fechaLimite }
+        val usaEvento = evento != null && (
+            recordatorio == null || recordatorio.fechaLimite == 0L || evento.inicio <= recordatorio.fechaLimite
+            )
+        return if (usaEvento) {
+            Triple(evento, null, evento?.inicio ?: 0L)
+        } else {
+            Triple(null, recordatorio, recordatorio?.fechaLimite ?: 0L)
+        }
+    }
+
+    internal fun construirVistas(
+        contexto: Context,
+        datos: DatosWidgetMaiz,
+        preferencias: PreferenciasWidgetMaiz,
+        forma: Forma
+    ): RemoteViews {
+        val layout = if (forma.breve) R.layout.widget_mosaico_breve else R.layout.widget_mosaico
+        val vistas = RemoteViews(contexto.packageName, layout)
+
+        val esOscuro = when (preferencias.tema) {
+            ConstantesWidgetMaiz.TEMA_CLARO -> false
+            ConstantesWidgetMaiz.TEMA_OSCURO -> true
+            else -> (contexto.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
+        }
+        val colorTexto = ContextCompat.getColor(contexto, if (esOscuro) R.color.texto_oscuro else R.color.texto_claro)
+        val colorGris = ContextCompat.getColor(contexto, R.color.gris_secundario)
+        val colorAmbar = ContextCompat.getColor(contexto, R.color.ambar)
+
+        vistas.setInt(
+            R.id.tarjeta,
+            "setBackgroundResource",
+            if (esOscuro) R.drawable.fondo_tarjeta_oscuro else R.drawable.fondo_tarjeta_claro
+        )
+        if (!forma.breve) {
+            val modulo = if (esOscuro) R.drawable.fondo_modulo_oscuro else R.drawable.fondo_modulo_claro
+            listOf(
+                R.id.modulo_ahora, R.id.modulo_acciones, R.id.modulo_recordatorios,
+                R.id.modulo_semana, R.id.modulo_partidos
+            ).forEach { vistas.setInt(it, "setBackgroundResource", modulo) }
+            val boton = if (esOscuro) R.drawable.fondo_boton_oscuro else R.drawable.fondo_boton_claro
+            listOf(R.id.boton_hecho, R.id.boton_nuevo, R.id.boton_dia, R.id.boton_oracion)
+                .forEach { vistas.setInt(it, "setBackgroundResource", boton) }
+        } else {
+            vistas.setInt(
+                R.id.modulo_ahora,
+                "setBackgroundResource",
+                if (esOscuro) R.drawable.fondo_modulo_oscuro else R.drawable.fondo_modulo_claro
+            )
+        }
+
+        // cabecera
+        vistas.setTextViewText(R.id.texto_fecha, fechaHoy())
+        vistas.setTextColor(R.id.texto_fecha, colorTexto)
+        vistas.setTextViewText(R.id.texto_restante, restanteDelDia(contexto))
+        vistas.setTextColor(R.id.texto_restante, colorGris)
+
+        // modulo AHORA
+        val ahora = System.currentTimeMillis()
+        val (evento, recordatorio, cuando) = proximo(
+            datos.resultadoEventos.eventos, datos.resultadoRecordatorios.recordatorios, ahora
+        )
+        val temp = preferencias.climaTemperatura
+        val emojiClima = preferencias.climaEmoji.ifEmpty { "🌡" }
+        val estadoClima = preferencias.climaEstado.ifEmpty { "" }
+        val lineaClima = if (temp == 0 && estadoClima.isEmpty()) {
+            preferencias.climaTexto
+        } else {
+            emojiClima + " " + temp + "° " + estadoClima.lowercase(Locale("es", "ES"))
+        }
+        vistas.setTextViewText(R.id.clima_mosaico, lineaClima)
+        vistas.setTextColor(R.id.clima_mosaico, colorTexto)
+        val detalle = if (preferencias.climaMaxima != 0 || preferencias.climaMinima != 0) {
+            preferencias.climaCiudad + " · máx " + preferencias.climaMaxima + "° · mín " + preferencias.climaMinima + "°"
+        } else {
+            preferencias.climaCiudad
+        }
+        vistas.setTextViewText(R.id.clima_detalle, detalle)
+        vistas.setTextColor(R.id.clima_detalle, colorGris)
+
+        val textoProximo = when {
+            evento != null -> "Próximo: " + ActualizadorWidgetMaiz.tituloLegible(evento.titulo, true) +
+                " · " + if (evento.todoElDia) contexto.getString(R.string.todo_el_dia) else hora(evento.inicio)
+            recordatorio != null -> "Próximo: " + ActualizadorWidgetMaiz.tituloLegible(recordatorio.titulo, true) +
+                (if (recordatorio.fechaLimite > 0L) " · " + hora(recordatorio.fechaLimite) else "")
+            else -> "Nada más por hoy"
+        }
+        vistas.setTextViewText(R.id.proximo_mosaico, textoProximo)
+        vistas.setTextColor(R.id.proximo_mosaico, colorGris)
+
+        if (forma.breve) return vistas
+
+        // acciones rapidas
+        vistas.setOnClickPendingIntent(R.id.boton_hecho, intentHecho(contexto, evento, recordatorio))
+        vistas.setOnClickPendingIntent(R.id.boton_nuevo, intentAbrirRecordatorio(contexto, 1))
+        vistas.setOnClickPendingIntent(R.id.boton_dia, intentAbrirCalendario(contexto, 2))
+        vistas.setOnClickPendingIntent(R.id.boton_oracion, intentAbrirRecordatorio(contexto, 3))
+        listOf(
+            R.id.boton_hecho_icono, R.id.boton_hecho_texto, R.id.boton_nuevo_icono,
+            R.id.boton_nuevo_texto, R.id.boton_dia_icono, R.id.boton_dia_texto,
+            R.id.boton_oracion_icono, R.id.boton_oracion_texto
+        ).forEach { vistas.setTextColor(it, colorTexto) }
+
+        // recordatorios
+        val recordatorios = datos.resultadoRecordatorios.recordatorios
+        for (indice in idsRecFila.indices) {
+            if (indice < recordatorios.size && indice < MAXIMO_RECORDATORIOS) {
+                val item = recordatorios[indice]
+                vistas.setViewVisibility(idsRecFila[indice], View.VISIBLE)
+                vistas.setTextViewText(idsRecTitulo[indice], ActualizadorWidgetMaiz.tituloLegible(item.titulo, true))
+                vistas.setTextColor(idsRecTitulo[indice], colorTexto)
+                vistas.setTextViewText(idsRecHora[indice], if (item.fechaLimite > 0L) hora(item.fechaLimite) else "")
+                vistas.setTextColor(idsRecHora[indice], colorGris)
+                vistas.setInt(idsRecBarra[indice], "setBackgroundColor", colorBarra(indice, esOscuro))
+                vistas.setOnClickPendingIntent(idsRecTitulo[indice], intentAbrirRecordatorio(contexto, 10 + indice))
+            } else {
+                vistas.setViewVisibility(idsRecFila[indice], View.GONE)
+            }
+        }
+
+        // semana y partidos solo en la forma grande
+        if (!forma.grande) {
+            vistas.setViewVisibility(R.id.modulo_semana, View.GONE)
+            vistas.setViewVisibility(R.id.modulo_partidos, View.GONE)
+            pintarVersiculo(contexto, vistas, colorTexto, colorAmbar)
+            return vistas
+        }
+
+        pintarSemana(contexto, vistas, datos, colorTexto, colorGris, esOscuro)
+        pintarPartidos(contexto, vistas, datos, colorTexto, colorGris)
+        pintarVersiculo(contexto, vistas, colorTexto, colorAmbar)
+        return vistas
+    }
+
+    private fun colorBarra(indice: Int, esOscuro: Boolean): Int = when (indice % 4) {
+        0 -> 0xFFE8836B.toInt()
+        1 -> 0xFF4DA3FF.toInt()
+        2 -> 0xFF7E57C2.toInt()
+        else -> 0xFFF5D06B.toInt()
+    }
+
+    private fun restanteDelDia(contexto: Context): String {
+        val ahora = Calendar.getInstance()
+        val fin = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, 23)
+            set(Calendar.MINUTE, 59)
+            set(Calendar.SECOND, 0)
+        }
+        val minutos = ((fin.timeInMillis - ahora.timeInMillis) / 60000L).coerceAtLeast(0L)
+        val horas = minutos / 60
+        val resto = minutos % 60
+        return if (horas > 0) "faltan " + horas + " h " + resto + " min" else "faltan " + resto + " min"
+    }
+
+    private fun pintarSemana(
+        contexto: Context,
+        vistas: RemoteViews,
+        datos: DatosWidgetMaiz,
+        colorTexto: Int,
+        colorGris: Int,
+        esOscuro: Boolean
+    ) {
+        val hoy = Calendar.getInstance()
+        val inicio = (hoy.clone() as Calendar).apply {
+            firstDayOfWeek = Calendar.MONDAY
+            set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+        }
+        val letras = listOf("L", "M", "X", "J", "V", "S", "D")
+        val eventos = datos.resultadoEventos.eventos
+        for (indice in 0..6) {
+            val dia = (inicio.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, indice) }
+            val inicioDia = dia.timeInMillis
+            val finDia = inicioDia + 24L * 60L * 60L * 1000L
+            val esHoy = dia.get(Calendar.DAY_OF_YEAR) == hoy.get(Calendar.DAY_OF_YEAR) &&
+                dia.get(Calendar.YEAR) == hoy.get(Calendar.YEAR)
+            val hay = eventos.any { it.inicio in inicioDia until finDia }
+            vistas.setTextViewText(idsDiaLetra[indice], letras[indice])
+            vistas.setTextColor(idsDiaLetra[indice], colorGris)
+            vistas.setTextViewText(idsDiaNumero[indice], dia.get(Calendar.DAY_OF_MONTH).toString())
+            vistas.setTextColor(idsDiaNumero[indice], if (esHoy) colorTexto else colorGris)
+            vistas.setViewVisibility(idsDiaPunto[indice], if (hay) View.VISIBLE else View.INVISIBLE)
+            if (esHoy) {
+                vistas.setInt(idsDiaCelda[indice], "setBackgroundResource", R.drawable.hoy_dia)
+            } else {
+                vistas.setInt(idsDiaCelda[indice], "setBackgroundColor", 0)
+            }
+        }
+        val partidosSemana = eventos.size
+        val recordatoriosHoy = datos.resultadoRecordatorios.recordatorios.size
+        vistas.setTextViewText(
+            R.id.resumen_semana,
+            partidosSemana.toString() + " partidos · " + recordatoriosHoy + " recordatorios"
+        )
+        vistas.setTextColor(R.id.resumen_semana, colorGris)
+    }
+
+    private fun pintarPartidos(
+        contexto: Context,
+        vistas: RemoteViews,
+        datos: DatosWidgetMaiz,
+        colorTexto: Int,
+        colorGris: Int
+    ) {
+        val eventos = datos.resultadoEventos.eventos
+        for (indice in idsPartidoFila.indices) {
+            if (indice < eventos.size && indice < MAXIMO_PARTIDOS) {
+                val evento = eventos[indice]
+                vistas.setViewVisibility(idsPartidoFila[indice], View.VISIBLE)
+                vistas.setTextViewText(idsPartidoEmoji[indice], ActualizadorWidgetMaiz.graficosDeFila(evento))
+                vistas.setTextViewText(
+                    idsPartidoTitulo[indice],
+                    ActualizadorWidgetMaiz.tituloLegible(evento.titulo, true)
+                )
+                vistas.setTextColor(idsPartidoTitulo[indice], colorTexto)
+                vistas.setTextViewText(
+                    idsPartidoHora[indice],
+                    if (evento.todoElDia) contexto.getString(R.string.todo_el_dia) else hora(evento.inicio)
+                )
+                vistas.setTextColor(idsPartidoHora[indice], colorGris)
+                vistas.setOnClickPendingIntent(
+                    idsPartidoTitulo[indice],
+                    intentAbrirEvento(contexto, indice, evento)
+                )
+            } else {
+                vistas.setViewVisibility(idsPartidoFila[indice], View.GONE)
+            }
+        }
+    }
+
+    private fun pintarVersiculo(
+        contexto: Context,
+        vistas: RemoteViews,
+        colorTexto: Int,
+        colorAmbar: Int
+    ) {
+        val versiculo = VersiculosMaiz.delDia(contexto)
+        if (versiculo == null) {
+            vistas.setViewVisibility(R.id.modulo_versiculo, View.GONE)
+            return
+        }
+        vistas.setViewVisibility(R.id.modulo_versiculo, View.VISIBLE)
+        vistas.setTextViewText(
+            R.id.rotulo_versiculo,
+            "📖 " + VersiculosMaiz.referenciaBonita(versiculo.referencia) + " · " + VersiculosMaiz.VERSION
+        )
+        vistas.setTextColor(R.id.rotulo_versiculo, colorAmbar)
+        vistas.setTextViewText(R.id.texto_versiculo, "«" + versiculo.texto + "»")
+        vistas.setTextColor(R.id.texto_versiculo, colorTexto)
+    }
+
+    private fun intentHecho(
+        contexto: Context,
+        evento: EventoWidgetMaiz?,
+        recordatorio: RecordatorioWidgetMaiz?
+    ): PendingIntent {
+        val intent = Intent(contexto, ProveedorWidgetMaiz::class.java)
+        when {
+            evento != null -> {
+                intent.action = ConstantesWidgetMaiz.ACCION_TERMINAR_EVENTO
+                intent.putExtra(ConstantesWidgetMaiz.EXTRA_ID, evento.id)
+                intent.putExtra(ConstantesWidgetMaiz.EXTRA_INICIO, evento.inicio)
+            }
+            recordatorio != null -> {
+                intent.action = ConstantesWidgetMaiz.ACCION_TERMINAR_RECORDATORIO
+                intent.putExtra(ConstantesWidgetMaiz.EXTRA_ID, recordatorio.id)
+            }
+            else -> {
+                intent.action = ConstantesWidgetMaiz.ACCION_DATOS
+            }
+        }
+        return PendingIntent.getBroadcast(
+            contexto, 700, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    private fun intentAbrirRecordatorio(contexto: Context, codigo: Int): PendingIntent {
+        val intent = contexto.packageManager
+            .getLaunchIntentForPackage(ConstantesWidgetMaiz.PAQUETE_RECORDATORIO)
+            ?: Intent(contexto, ActividadAjustes::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        return PendingIntent.getActivity(
+            contexto, 710 + codigo, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    private fun intentAbrirCalendario(contexto: Context, codigo: Int): PendingIntent {
+        val intent = contexto.packageManager
+            .getLaunchIntentForPackage(ConstantesWidgetMaiz.PAQUETE_CALENDARIO)
+            ?: Intent(contexto, ActividadAjustes::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        return PendingIntent.getActivity(
+            contexto, 720 + codigo, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    private fun intentAbrirEvento(
+        contexto: Context,
+        indice: Int,
+        evento: EventoWidgetMaiz
+    ): PendingIntent {
+        val intent = Intent().apply {
+            component = ComponentName(
+                ConstantesWidgetMaiz.PAQUETE_CALENDARIO,
+                ConstantesWidgetMaiz.ACTIVIDAD_EVENTO_CALENDARIO
+            )
+            putExtra("event_id", evento.id)
+            putExtra("event_occurrence_ts", evento.inicio / 1000L)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+        return PendingIntent.getActivity(
+            contexto, 730 + indice, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+}

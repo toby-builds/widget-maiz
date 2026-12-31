@@ -92,12 +92,31 @@ object ClienteClima {
             val minima = Math.round(diario.getJSONArray("temperature_2m_min").getDouble(0))
             preferencias.climaTexto = preferencias.climaCiudad + " · " + temperatura + "° " +
                 estado(codigo) + " " + maxima + "°/" + minima + "°"
+            // por partes, para el mosaico
+            preferencias.climaTemperatura = temperatura.toInt()
+            preferencias.climaEstado = estado(codigo)
+            preferencias.climaMaxima = maxima.toInt()
+            preferencias.climaMinima = minima.toInt()
+            preferencias.climaEmoji = emoji(codigo)
             preferencias.climaActualizado = ahora
             true
         } catch (t: Throwable) {
             Log.e(ETIQUETA, "No pude leer la respuesta del clima", t)
             false
         }
+    }
+
+    private fun emoji(codigo: Int): String = when (codigo) {
+        0 -> "☀️"
+        1, 2 -> "🌤"
+        3 -> "☁️"
+        45, 48 -> "🌫"
+        in 51..57 -> "🌦"
+        in 61..67 -> "🌧"
+        in 71..77 -> "❄️"
+        in 80..82 -> "🌧"
+        in 95..99 -> "⛈"
+        else -> "🌡"
     }
 
     private fun estado(codigo: Int): String = when (codigo) {

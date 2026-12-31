@@ -35,7 +35,7 @@
         <receiver
             android:name=".ProveedorWidgetMaiz"
             android:exported="true"
-            android:label="@string/app_nombre">
+            android:label="@string/nombre_widget_columnas">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.tobybuilds.widgetmaiz.DATOS" />
@@ -49,6 +49,23 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/info_widget_panel" />
+        </receiver>
+
+        <receiver
+            android:name=".ProveedorWidgetMosaico"
+            android:exported="true"
+            android:label="@string/nombre_widget_mosaico">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.tobybuilds.widgetmaiz.DATOS" />
+                <action android:name="com.tobybuilds.widgetmaiz.ALARMA_CAMBIO" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/info_widget_mosaico" />
         </receiver>
 
     </application>

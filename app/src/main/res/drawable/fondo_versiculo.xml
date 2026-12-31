@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bloque del versiculo: degradado oscuro verde y tierra, sin foto.
+     Si algun dia hay una foto con licencia, se cambia este drawable por la imagen. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="0"
+        android:startColor="#FF1B2A20"
+        android:centerColor="#FF2A3524"
+        android:endColor="#FF3A3222"
+        android:type="linear" />
+    <corners android:radius="10dp" />
+</shape>

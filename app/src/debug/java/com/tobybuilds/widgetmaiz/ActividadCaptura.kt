@@ -7,12 +7,11 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
-import java.util.Calendar
 
 /**
- * Solo para las pruebas. Pinta el widget de verdad (las mismas RemoteViews, los
- * mismos layouts y la misma cuenta de filas) a los tamaños que da el lanzador,
- * para poder capturar la pantalla en el emulador antes de publicar el APK.
+ * Solo para las pruebas. Pinta los dos widgets de verdad (las mismas RemoteViews, los
+ * mismos layouts y las mismas cuentas) en sus tres formas, con los datos de un dia
+ * como el de Toby, para poder capturar la pantalla en el emulador antes de publicar.
  * Vive en src/debug, asi que no entra en el APK de release.
  */
 class ActividadCaptura : Activity() {
@@ -28,40 +27,69 @@ class ActividadCaptura : Activity() {
                 Configuration.UI_MODE_NIGHT_YES
         }
         val contexto = createConfigurationContext(configuracion)
+        val preferencias = PreferenciasWidgetMaiz(contexto)
+        // datos de clima de ejemplo, como los que deja la ultima consulta
+        preferencias.climaTemperatura = 32
+        preferencias.climaEstado = "Despejado"
+        preferencias.climaMaxima = 33
+        preferencias.climaMinima = 27
+        preferencias.climaEmoji = "🌤"
+        preferencias.climaCiudad = "Santa Rita, Zulia"
 
         val contenedor = findViewById<LinearLayout>(R.id.contenedor)
-        val tamanos = listOf(
-            Triple(328, 330, "cuatro por cuatro (el de Toby)"),
-            Triple(328, 220, "cuatro por dos"),
-            Triple(600, 330, "ancho: dos columnas")
+
+        val columnas = listOf(
+            Triple(328, 330, "columnas · grande (una columna, el de Toby)"),
+            Triple(328, 150, "columnas · breve"),
+            Triple(600, 330, "columnas · grande ancho (dos columnas)")
         )
-        for ((ancho, alto, etiqueta) in tamanos) {
-            contenedor.addView(TextView(contexto).apply {
-                text = etiqueta + " · " + ancho + " x " + alto + " dp"
-                setTextColor(0xFFFFC46B.toInt())
-                textSize = 12f
-                setPadding(0, dp(14), 0, dp(4))
-            })
+        for ((ancho, alto, etiqueta) in columnas) {
+            contenedor.addView(rotulo(contexto, etiqueta + " · " + ancho + " x " + alto + " dp"))
             val datos = datosDePrueba()
             val limites = ActualizadorWidgetMaiz.calcularLimites(contexto, ancho, alto, datos, clima)
-            val vistas = ActualizadorWidgetMaiz.construirVistas(
-                contexto,
-                datos,
-                PreferenciasWidgetMaiz(contexto),
-                limites,
-                clima
-            )
-            val caja = FrameLayout(contexto)
-            contenedor.addView(caja, LinearLayout.LayoutParams(dp(ancho), dp(alto)))
-            val vista = vistas.apply(contexto, caja)
-            caja.addView(
-                vista,
-                FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.MATCH_PARENT
-                )
-            )
+            val vistas = ActualizadorWidgetMaiz.construirVistas(contexto, datos, preferencias, limites, clima)
+            contenedor.addView(caja(contexto, vistas, ancho, alto))
         }
+
+        val mosaicos = listOf(
+            Triple(340, 340, "mosaico · grande"),
+            Triple(340, 250, "mosaico · mediano"),
+            Triple(340, 140, "mosaico · breve")
+        )
+        for ((ancho, alto, etiqueta) in mosaicos) {
+            contenedor.addView(rotulo(contexto, etiqueta + " · " + ancho + " x " + alto + " dp"))
+            val datos = datosDePrueba()
+            val forma = ActualizadorMosaico.formaPara(alto, ancho)
+            val vistas = ActualizadorMosaico.construirVistas(contexto, datos, preferencias, forma)
+            contenedor.addView(caja(contexto, vistas, ancho, alto))
+        }
+    }
+
+    private fun rotulo(contexto: android.content.Context, texto: String): TextView =
+        TextView(contexto).apply {
+            text = texto
+            setTextColor(0xFFFFC46B.toInt())
+            textSize = 11f
+            setPadding(0, dp(12), 0, dp(4))
+        }
+
+    private fun caja(
+        contexto: android.content.Context,
+        vistas: android.widget.RemoteViews,
+        ancho: Int,
+        alto: Int
+    ): FrameLayout {
+        val caja = FrameLayout(contexto)
+        caja.layoutParams = LinearLayout.LayoutParams(dp(ancho), dp(alto))
+        val vista = vistas.apply(contexto, caja)
+        caja.addView(
+            vista,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+        return caja
     }
 
     private fun dp(valor: Int): Int = (valor * resources.displayMetrics.density).toInt()
@@ -74,7 +102,8 @@ class ActividadCaptura : Activity() {
             Triple("Fútbol · 🔴⚪ Rayo Vallecano vs Getafe", "🏴⚽🇪🇸", 120L),
             Triple("Fútbol · 🔴⚪ Liverpool vs Bournemouth", "🏴⚽🇬🇧", 180L),
             Triple("Fútbol · ⚫⚪ Real Madrid vs Sevilla", "🏴⚽🇪🇸", 240L),
-            Triple("Fútbol · 🔵🔴 Barcelona vs Atlético", "🏴⚽🇪🇸", 300L)
+            Triple("Fútbol · 🔵🔴 Barcelona vs Atlético", "🏴⚽🇪🇸", 300L),
+            Triple("Fútbol · 🔵⚫ Inter vs Napoli", "🏴⚽🇮🇹", 360L)
         ).mapIndexed { indice, (titulo, emojis, minutos) ->
             val inicio = enMinutos(minutos)
             EventoWidgetMaiz(

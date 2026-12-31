@@ -25,4 +25,9 @@
     <color name="fondo_destacado_oscuro">#3A2A1C</color>
     <color name="texto_destacado">#C2410C</color>
     <color name="categoria_pagos">#E8836B</color>
+    <color name="modulo_oscuro">#232428</color>
+    <color name="modulo_claro">#F2F2F7</color>
+    <color name="boton_oscuro">#2C2E33</color>
+    <color name="boton_claro">#E5E5EA</color>
+    <color name="ambar">#E0A34A</color>
 </resources>

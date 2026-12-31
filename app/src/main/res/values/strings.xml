@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_nombre">Widget Maíz</string>
+    <string name="nombre_widget_columnas">Maíz — dos columnas</string>
+    <string name="nombre_widget_mosaico">Maíz — mosaico</string>
+    <string name="descripcion_widget_mosaico">El mosaico: hora y clima, acciones rápidas, recordatorios, la semana, los partidos y el versículo del día.</string>
     <string name="descripcion_widget">Próximos eventos y recordatorios en un widget fijo (jueves, 31 de diciembre).</string>
     <string name="titulo_ajustes">Permisos y ajustes</string>
 

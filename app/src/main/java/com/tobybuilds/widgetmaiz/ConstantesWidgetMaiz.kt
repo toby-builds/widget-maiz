@@ -33,6 +33,11 @@ object ConstantesWidgetMaiz {
     const val CLAVE_LONGITUD = "clima_longitud"
     const val CLAVE_CLIMA_TEXTO = "clima_texto"
     const val CLAVE_CLIMA_ACTUALIZADO = "clima_actualizado"
+    const val CLAVE_CLIMA_TEMPERATURA = "clima_temperatura"
+    const val CLAVE_CLIMA_ESTADO = "clima_estado"
+    const val CLAVE_CLIMA_MAXIMA = "clima_maxima"
+    const val CLAVE_CLIMA_MINIMA = "clima_minima"
+    const val CLAVE_CLIMA_EMOJI = "clima_emoji"
 
     const val MAX_FILAS_EVENTOS = 5
     const val MAX_FILAS_RECORDATORIOS = 4

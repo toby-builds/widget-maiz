@@ -41,4 +41,26 @@
 
     <dimen name="texto_vacio">12sp</dimen>
     <dimen name="separacion_horizontal">5dp</dimen>
+
+    <!-- mosaico -->
+    <dimen name="mosaico_margen">6dp</dimen>
+    <dimen name="mosaico_relleno">9dp</dimen>
+    <dimen name="mosaico_hueco">6dp</dimen>
+    <dimen name="mosaico_relleno_modulo">7dp</dimen>
+    <dimen name="mosaico_alto_cabecera">16dp</dimen>
+    <dimen name="mosaico_texto_cabecera">12sp</dimen>
+    <dimen name="mosaico_texto_restante">9sp</dimen>
+    <dimen name="mosaico_rotulo">7.5sp</dimen>
+    <dimen name="mosaico_alto_rotulo">11dp</dimen>
+    <dimen name="mosaico_hora_grande">19sp</dimen>
+    <dimen name="mosaico_texto_clima">10sp</dimen>
+    <dimen name="mosaico_texto_chico">8sp</dimen>
+    <dimen name="mosaico_texto_fila">9.5sp</dimen>
+    <dimen name="mosaico_alto_fila">17dp</dimen>
+    <dimen name="mosaico_texto_boton">8.5sp</dimen>
+    <dimen name="mosaico_icono_boton">13sp</dimen>
+    <dimen name="mosaico_alto_boton">30dp</dimen>
+    <dimen name="mosaico_alto_versiculo">58dp</dimen>
+    <dimen name="mosaico_texto_versiculo">10sp</dimen>
+    <dimen name="mosaico_alto_dia">34dp</dimen>
 </resources>

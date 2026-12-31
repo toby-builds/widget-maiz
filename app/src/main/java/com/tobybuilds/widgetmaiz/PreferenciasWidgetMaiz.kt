@@ -59,6 +59,36 @@ class PreferenciasWidgetMaiz(contexto: Context) {
             preferencias.edit().putString(ConstantesWidgetMaiz.CLAVE_CLIMA_TEXTO, valor).apply()
         }
 
+    var climaTemperatura: Int
+        get() = preferencias.getInt(ConstantesWidgetMaiz.CLAVE_CLIMA_TEMPERATURA, 0)
+        set(valor) {
+            preferencias.edit().putInt(ConstantesWidgetMaiz.CLAVE_CLIMA_TEMPERATURA, valor).apply()
+        }
+
+    var climaEstado: String
+        get() = preferencias.getString(ConstantesWidgetMaiz.CLAVE_CLIMA_ESTADO, "") ?: ""
+        set(valor) {
+            preferencias.edit().putString(ConstantesWidgetMaiz.CLAVE_CLIMA_ESTADO, valor).apply()
+        }
+
+    var climaMaxima: Int
+        get() = preferencias.getInt(ConstantesWidgetMaiz.CLAVE_CLIMA_MAXIMA, 0)
+        set(valor) {
+            preferencias.edit().putInt(ConstantesWidgetMaiz.CLAVE_CLIMA_MAXIMA, valor).apply()
+        }
+
+    var climaMinima: Int
+        get() = preferencias.getInt(ConstantesWidgetMaiz.CLAVE_CLIMA_MINIMA, 0)
+        set(valor) {
+            preferencias.edit().putInt(ConstantesWidgetMaiz.CLAVE_CLIMA_MINIMA, valor).apply()
+        }
+
+    var climaEmoji: String
+        get() = preferencias.getString(ConstantesWidgetMaiz.CLAVE_CLIMA_EMOJI, "") ?: ""
+        set(valor) {
+            preferencias.edit().putString(ConstantesWidgetMaiz.CLAVE_CLIMA_EMOJI, valor).apply()
+        }
+
     var climaActualizado: Long
         get() = preferencias.getLong(ConstantesWidgetMaiz.CLAVE_CLIMA_ACTUALIZADO, 0L)
         set(valor) {

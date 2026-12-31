@@ -26,6 +26,7 @@ object ActualizadorWidgetMaiz {
 
     // Por debajo de este ancho, una sola columna.
     private const val ANCHO_MINIMO_DOS_COLUMNAS = 420
+    private const val ALTO_MINIMO_BREVE = 200
 
     data class FilasWidget(
         val eventos: Int,
@@ -33,7 +34,8 @@ object ActualizadorWidgetMaiz {
         val altoFila: Float,
         val bandaEsEvento: Boolean,
         val bandaEsRecordatorio: Boolean,
-        val dosColumnas: Boolean
+        val dosColumnas: Boolean,
+        val breve: Boolean = false
     )
 
     private val idsFilasEventos = intArrayOf(
@@ -78,6 +80,16 @@ object ActualizadorWidgetMaiz {
     )
 
     fun actualizarTodos(contexto: Context) {
+        actualizarColumnas(contexto)
+        // el mosaico comparte datos y ajustes: se refresca junto
+        try {
+            ActualizadorMosaico.actualizarTodos(contexto)
+        } catch (t: Throwable) {
+            Log.e(ETIQUETA, "Fallo el refresco del mosaico", t)
+        }
+    }
+
+    private fun actualizarColumnas(contexto: Context) {
         val gestor = AppWidgetManager.getInstance(contexto)
         val ids = gestor.getAppWidgetIds(ComponentName(contexto, ProveedorWidgetMaiz::class.java))
         if (ids.isEmpty()) return
@@ -160,8 +172,15 @@ object ActualizadorWidgetMaiz {
         datos: DatosWidgetMaiz,
         clima: String
     ): FilasWidget {
-        // A poco ancho, una sola columna: los nombres caben completos.
-        val dosColumnas = ancho >= ANCHO_MINIMO_DOS_COLUMNAS
+        // Tres formas deliberadas, segun lo que reporta el lanzador:
+        //   breve     (alto < 200dp)  fecha, clima y lo que viene
+        //   una columna (ancho < 420dp)  listas con los nombres completos
+        //   dos columnas (ancho >= 420dp)  partidos y recordatorios parejos
+        val breve = alto < ALTO_MINIMO_BREVE
+        val dosColumnas = !breve && ancho >= ANCHO_MINIMO_DOS_COLUMNAS
+        if (breve) {
+            return FilasWidget(0, 0, 0f, false, false, false, breve = true)
+        }
 
         val (eventoProximo, recordatorioProximo) = proximo(
             datos.resultadoEventos.eventos,
@@ -247,7 +266,11 @@ object ActualizadorWidgetMaiz {
         limites: FilasWidget,
         clima: String
     ): RemoteViews {
-        val layout = if (limites.dosColumnas) R.layout.widget_panel else R.layout.widget_compacto
+        val layout = when {
+            limites.breve -> R.layout.widget_breve
+            limites.dosColumnas -> R.layout.widget_panel
+            else -> R.layout.widget_compacto
+        }
         val vistas = RemoteViews(contexto.packageName, layout)
 
         val esOscuro = when (preferencias.tema) {
@@ -282,11 +305,13 @@ object ActualizadorWidgetMaiz {
             "setBackgroundResource",
             if (esOscuro) R.drawable.fondo_tarjeta_oscuro else R.drawable.fondo_tarjeta_claro
         )
-        vistas.setInt(
-            R.id.banda_ahora,
-            "setBackgroundResource",
-            if (esOscuro) R.drawable.fondo_destacado_oscuro else R.drawable.fondo_destacado_claro
-        )
+        if (!limites.breve) {
+            vistas.setInt(
+                R.id.banda_ahora,
+                "setBackgroundResource",
+                if (esOscuro) R.drawable.fondo_destacado_oscuro else R.drawable.fondo_destacado_claro
+            )
+        }
         if (limites.dosColumnas) {
             vistas.setInt(R.id.separador_vertical, "setBackgroundColor", colorDivisor)
         }
@@ -302,6 +327,11 @@ object ActualizadorWidgetMaiz {
             vistas.setTextViewText(R.id.texto_clima, clima)
             vistas.setTextColor(R.id.texto_clima, colorSecundario)
             vistas.setTextViewTextSize(R.id.texto_clima, TypedValue.COMPLEX_UNIT_PX, tamClima)
+        }
+
+        if (limites.breve) {
+            pintarBreve(contexto, vistas, datos, colorTexto, colorSecundario, tamTitulo, tamHora)
+            return vistas
         }
 
         vistas.setTextColor(R.id.rotulo_proximos, colorSecundario)
@@ -324,6 +354,64 @@ object ActualizadorWidgetMaiz {
         )
 
         return vistas
+    }
+
+    private fun pintarBreve(
+        contexto: Context,
+        vistas: RemoteViews,
+        datos: DatosWidgetMaiz,
+        colorTexto: Int,
+        colorSecundario: Int,
+        tamTitulo: Float,
+        tamHora: Float
+    ) {
+        val ahora = System.currentTimeMillis()
+        val (evento, recordatorio) = proximo(
+            datos.resultadoEventos.eventos,
+            datos.resultadoRecordatorios.recordatorios,
+            ahora
+        )
+        if (evento == null && recordatorio == null) {
+            vistas.setTextViewText(R.id.emoji_breve, "")
+            vistas.setTextViewText(R.id.titulo_breve, contexto.getString(R.string.sin_eventos))
+            vistas.setTextColor(R.id.titulo_breve, colorTexto)
+            vistas.setTextViewTextSize(R.id.titulo_breve, TypedValue.COMPLEX_UNIT_PX, tamTitulo)
+            vistas.setTextViewText(R.id.detalle_breve, "")
+            vistas.setTextViewText(R.id.hora_breve, "")
+            return
+        }
+
+        val cuando = if (evento != null) evento.inicio else recordatorio?.fechaLimite ?: 0L
+        val titulo = if (evento != null) evento.titulo else recordatorio?.titulo ?: ""
+        val todoElDia = if (evento != null) evento.todoElDia else recordatorio?.todoElDia ?: false
+
+        val graficos = if (evento != null) graficosDeFila(evento) else emojiInicial(titulo)
+        vistas.setTextViewText(R.id.emoji_breve, graficos)
+        vistas.setTextViewText(R.id.titulo_breve, tituloLegible(titulo, graficos.isNotEmpty()))
+        vistas.setTextColor(R.id.titulo_breve, colorTexto)
+        vistas.setTextViewTextSize(R.id.titulo_breve, TypedValue.COMPLEX_UNIT_PX, tamTitulo)
+        vistas.setTextViewText(R.id.detalle_breve, enCuanto(cuando, ahora))
+        vistas.setTextColor(R.id.detalle_breve, colorSecundario)
+        vistas.setTextViewTextSize(R.id.detalle_breve, TypedValue.COMPLEX_UNIT_PX, tamHora)
+        val textoHora = when {
+            todoElDia -> contexto.getString(R.string.todo_el_dia)
+            cuando <= 0L -> ""
+            else -> formatearHora(cuando)
+        }
+        vistas.setTextViewText(R.id.hora_breve, textoHora)
+        vistas.setTextColor(R.id.hora_breve, colorSecundario)
+        vistas.setTextViewTextSize(R.id.hora_breve, TypedValue.COMPLEX_UNIT_PX, tamHora)
+    }
+
+    private fun enCuanto(cuando: Long, ahora: Long): String {
+        if (cuando <= 0L) return ""
+        if (cuando <= ahora) return "ahora mismo"
+        val minutos = ((cuando - ahora) / 60000L).toInt()
+        val horas = minutos / 60
+        return when {
+            horas >= 1 -> "en " + horas + " h " + (minutos % 60) + " min"
+            else -> "en " + minutos + " min"
+        }
     }
 
     private fun pintarBanda(
@@ -569,15 +657,15 @@ object ActualizadorWidgetMaiz {
         return salida
     }
 
-    private fun quitarEmojis(texto: String): String =
+    internal fun quitarEmojis(texto: String): String =
         texto.replace(patronEmoji, " ").replace(Regex("\\s+"), " ").trim()
 
-    private fun emojiInicial(texto: String): String {
+    internal fun emojiInicial(texto: String): String {
         val encontrado = patronEmoji.find(texto) ?: return ""
         return if (encontrado.range.first == 0) encontrado.value else ""
     }
 
-    private fun graficosDeFila(evento: EventoWidgetMaiz): String {
+    internal fun graficosDeFila(evento: EventoWidgetMaiz): String {
         val unidades = unidadesEmoji(evento.emojis) + unidadesEmoji(emojiInicial(evento.titulo))
         return when {
             unidades.isEmpty() -> ""
@@ -586,7 +674,7 @@ object ActualizadorWidgetMaiz {
         }
     }
 
-    private fun tituloLegible(titulo: String, hayGraficos: Boolean): String {
+    internal fun tituloLegible(titulo: String, hayGraficos: Boolean): String {
         var texto = quitarEmojis(titulo)
         // El calendario antepone la categoria ("Futbol · "); con los emojis delante
         // sobra y se come el nombre del equipo.
