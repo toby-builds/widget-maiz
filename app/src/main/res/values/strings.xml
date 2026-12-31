@@ -48,4 +48,6 @@
     <string name="clima_sin_datos">Sin datos del clima todavia.</string>
     <string name="creditos">Foto del versículo: Andrew Ridley / Unsplash.\nTexto bíblico: Reina Valera 1909, de dominio público (eBible.org).</string>
     <string name="abrir_notas">Abrir Notas</string>
+    <string name="nombre_widget_gira">Maíz — gira</string>
+    <string name="descripcion_widget_gira">Cuatro caras: agenda, foto del álbum, versículo y próximo partido</string>
 </resources>
