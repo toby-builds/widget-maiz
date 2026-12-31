@@ -23,6 +23,9 @@ object ActualizadorWidgetMaiz {
     // Regla de Toby: si hay tres o mas recordatorios, siempre se ven al menos tres.
     private const val MINIMO_RECORDATORIOS = 3
 
+    // Regla de Toby: como mucho cinco partidos a la vista, para que no se vea apinado.
+    private const val MAXIMO_EVENTOS = 5
+
     private data class FilasWidget(
         val eventos: Int,
         val recordatorios: Int,
@@ -69,7 +72,11 @@ object ActualizadorWidgetMaiz {
         val recordatorios = minOf(recordatoriosDisponibles, deseado, cabenRecordatorios)
         val usadoPorRecordatorios = recordatorios * altoFilaRecordatorio
         val eventos = if (altoFilaEvento > 0) {
-            minOf(eventosDisponibles, (disponible - usadoPorRecordatorios).coerceAtLeast(0) / altoFilaEvento)
+            minOf(
+                eventosDisponibles,
+                MAXIMO_EVENTOS,
+                (disponible - usadoPorRecordatorios).coerceAtLeast(0) / altoFilaEvento
+            )
         } else {
             0
         }
