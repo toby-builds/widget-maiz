@@ -100,10 +100,37 @@ jobs:
             echo "no vi el boton Widgets en el menu" | tee -a evidencia/pantalla.txt
           fi
           adb exec-out screencap -p > evidencia/3-selector.png
+          adb shell uiautomator dump /sdcard/s0.xml >/dev/null 2>&1 || true
+          adb pull /sdcard/s0.xml evidencia/ui-antes-buscar.xml >/dev/null 2>&1 || true
+          BUSCA=$(python3 - evidencia/ui-antes-buscar.xml <<'PY5'
+          import re, sys
+          try:
+              s = open(sys.argv[1], encoding='utf-8').read()
+          except Exception:
+              print('')
+              raise SystemExit
+          salida = ''
+          for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+              if m.group(1).strip().lower() == 'search':
+                  x = (int(m.group(2)) + int(m.group(4))) // 2
+                  y = (int(m.group(3)) + int(m.group(5))) // 2
+                  salida = '%d %d' % (x, y)
+                  break
+          print(salida)
+          PY5
+          )
+          echo "campo buscar en: $BUSCA" | tee evidencia/busqueda.txt
+          if [ -n "$BUSCA" ]; then
+            adb shell input tap $BUSCA || true
+            sleep 2
+            adb shell input text "Maiz" || true
+            sleep 3
+          fi
+          adb exec-out screencap -p > evidencia/3b-busqueda.png
           adb logcat -c || true
           ENCONTRADO=0
           COORD=""
-          for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+          for i in 1 2 3 4 5 6 7 8; do
             adb shell uiautomator dump /sdcard/ui4.xml >/dev/null 2>&1 || true
             adb pull /sdcard/ui4.xml "evidencia/ui-s$i.xml" >/dev/null 2>&1 || true
             COORD=$(python3 - "evidencia/ui-s$i.xml" <<'PY2'
@@ -126,13 +153,51 @@ jobs:
             )
             if [ -n "$COORD" ]; then
               adb exec-out screencap -p > evidencia/4-selector-con-maiz.png
-              echo "encontrado en $COORD (intento $i)" | tee evidencia/selector.txt
+              echo "encontrado en $COORD (intento $i)" | tee -a evidencia/busqueda.txt
               ENCONTRADO=1
               break
             fi
-            adb shell input swipe $CX $Y_ABAJO $CX $Y_ARRIBA 300 || true
+            adb shell input swipe $CX $Y_ABAJO $CX $Y_ARRIBA 400 || true
             sleep 1
           done
+          if [ "$ENCONTRADO" = 1 ]; then
+            adb shell input tap $COORD || true
+            sleep 3
+            adb exec-out screencap -p > evidencia/4b-grupo-abierto.png
+            adb shell uiautomator dump /sdcard/ui5.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/ui5.xml evidencia/ui-grupo-abierto.xml >/dev/null 2>&1 || true
+            CELDA=$(python3 - evidencia/ui-grupo-abierto.xml <<'PY6'
+          import re, sys
+          try:
+              s = open(sys.argv[1], encoding='utf-8').read()
+          except Exception:
+              print('')
+              raise SystemExit
+          mejor = None
+          for m in re.finditer(r'<node[^>]*>', s):
+              n = m.group(0)
+              c = re.search(r'class="([^"]*)"', n)
+              b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n)
+              if not b or not c:
+                  continue
+              x1, y1, x2, y2 = (int(b.group(i)) for i in range(1, 5))
+              area = (x2 - x1) * (y2 - y1)
+              if area < 20000:
+                  continue
+              if 'AppWidget' in c.group(1) or 'FrameLayout' in c.group(1) or 'ViewGroup' in c.group(1):
+                  if mejor is None or area > mejor[0]:
+                      mejor = (area, (x1 + x2) // 2, (y1 + y2) // 2)
+          print('%d %d' % (mejor[1], mejor[2]) if mejor else '')
+          PY6
+            )
+            echo "celda del widget en: $CELDA" | tee -a evidencia/busqueda.txt
+            if [ -n "$CELDA" ]; then
+              adb shell input swipe $(echo $CELDA | cut -d' ' -f1) $(echo $CELDA | cut -d' ' -f2) $CX $((H * 30 / 100)) 2000 || true
+              sleep 5
+            fi
+            adb exec-out screencap -p > evidencia/5-tras-arrastrar.png
+            adb logcat -d -v threadtime > evidencia/logcat-agregar.txt || true
+          fi
           if [ "$ENCONTRADO" = 1 ]; then
             WX=$(echo "$COORD" | cut -d' ' -f1)
             WY=$(echo "$COORD" | cut -d' ' -f2)
