@@ -1,0 +1,538 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Version de una sola columna, para widgets estrechos: los nombres caben completos.
+     Usa los mismos ids que widget_panel.xml para compartir el codigo que lo pinta. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/contenedor_raiz"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="@dimen/margen_exterior">
+
+    <LinearLayout
+        android:id="@+id/tarjeta"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/fondo_tarjeta_claro"
+        android:orientation="vertical"
+        android:paddingLeft="@dimen/relleno_horizontal"
+        android:paddingTop="@dimen/relleno_vertical"
+        android:paddingRight="@dimen/relleno_horizontal"
+        android:paddingBottom="@dimen/relleno_vertical">
+
+        <TextView
+            android:id="@+id/texto_fecha"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/alto_linea_fecha"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:textColor="@color/texto_claro"
+            android:textSize="@dimen/texto_fecha"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/texto_clima"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/alto_clima"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:textColor="@color/gris_secundario"
+            android:textSize="@dimen/texto_clima"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/banda_ahora"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/alto_banda"
+            android:layout_marginTop="@dimen/aire_banda"
+            android:background="@drawable/fondo_destacado_claro"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="@dimen/separacion_horizontal"
+            android:paddingRight="@dimen/separacion_horizontal"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/rotulo_ahora"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textColor="@color/texto_destacado"
+                android:textSize="@dimen/texto_rotulo"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/titulo_ahora"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/separacion_horizontal"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/texto_claro"
+                android:textSize="@dimen/texto_titulo" />
+
+            <TextView
+                android:id="@+id/hora_ahora"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/separacion_horizontal"
+                android:textColor="@color/texto_destacado"
+                android:textSize="@dimen/texto_hora" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/rotulo_proximos"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/alto_rotulo"
+            android:layout_marginTop="@dimen/aire_rotulo_arriba"
+            android:gravity="center_vertical"
+            android:letterSpacing="0.09"
+            android:maxLines="1"
+            android:text="@string/rotulo_proximos"
+            android:textAllCaps="true"
+            android:textColor="@color/gris_secundario"
+            android:textSize="@dimen/texto_rotulo"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/mensaje_eventos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/sin_eventos"
+            android:textColor="@color/gris_secundario"
+            android:textSize="@dimen/texto_vacio"
+            android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/fila_evento_0"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/barra_evento_0"
+                    android:layout_width="@dimen/barra_color_ancho"
+                    android:layout_height="@dimen/barra_color_alto"
+                    android:background="@color/categoria_personal" />
+
+                <TextView
+                    android:id="@+id/emoji_evento_0"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/caja_emoji_tamano"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:textSize="@dimen/texto_emoji_evento" />
+
+                <TextView
+                    android:id="@+id/titulo_evento_0"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/alto_titulo_evento"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:textColor="@color/texto_claro"
+                    android:textSize="@dimen/texto_titulo" />
+
+                <TextView
+                    android:id="@+id/hora_evento_0"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:textColor="@color/gris_secundario"
+                    android:textSize="@dimen/texto_hora" />
+
+                <ImageView
+                    android:id="@+id/boton_terminar_evento_0"
+                    android:layout_width="@dimen/zona_tactil_terminar"
+                    android:layout_height="@dimen/zona_tactil_terminar"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:contentDescription="@string/terminar_evento"
+                    android:padding="2dp"
+                    android:src="@drawable/icono_terminar_claro" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/fila_evento_1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/barra_evento_1"
+                    android:layout_width="@dimen/barra_color_ancho"
+                    android:layout_height="@dimen/barra_color_alto"
+                    android:background="@color/categoria_personal" />
+
+                <TextView
+                    android:id="@+id/emoji_evento_1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/caja_emoji_tamano"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:textSize="@dimen/texto_emoji_evento" />
+
+                <TextView
+                    android:id="@+id/titulo_evento_1"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/alto_titulo_evento"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:textColor="@color/texto_claro"
+                    android:textSize="@dimen/texto_titulo" />
+
+                <TextView
+                    android:id="@+id/hora_evento_1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:textColor="@color/gris_secundario"
+                    android:textSize="@dimen/texto_hora" />
+
+                <ImageView
+                    android:id="@+id/boton_terminar_evento_1"
+                    android:layout_width="@dimen/zona_tactil_terminar"
+                    android:layout_height="@dimen/zona_tactil_terminar"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:contentDescription="@string/terminar_evento"
+                    android:padding="2dp"
+                    android:src="@drawable/icono_terminar_claro" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/fila_evento_2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/barra_evento_2"
+                    android:layout_width="@dimen/barra_color_ancho"
+                    android:layout_height="@dimen/barra_color_alto"
+                    android:background="@color/categoria_personal" />
+
+                <TextView
+                    android:id="@+id/emoji_evento_2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/caja_emoji_tamano"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:textSize="@dimen/texto_emoji_evento" />
+
+                <TextView
+                    android:id="@+id/titulo_evento_2"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/alto_titulo_evento"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:textColor="@color/texto_claro"
+                    android:textSize="@dimen/texto_titulo" />
+
+                <TextView
+                    android:id="@+id/hora_evento_2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:textColor="@color/gris_secundario"
+                    android:textSize="@dimen/texto_hora" />
+
+                <ImageView
+                    android:id="@+id/boton_terminar_evento_2"
+                    android:layout_width="@dimen/zona_tactil_terminar"
+                    android:layout_height="@dimen/zona_tactil_terminar"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:contentDescription="@string/terminar_evento"
+                    android:padding="2dp"
+                    android:src="@drawable/icono_terminar_claro" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/fila_evento_3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/barra_evento_3"
+                    android:layout_width="@dimen/barra_color_ancho"
+                    android:layout_height="@dimen/barra_color_alto"
+                    android:background="@color/categoria_personal" />
+
+                <TextView
+                    android:id="@+id/emoji_evento_3"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/caja_emoji_tamano"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:textSize="@dimen/texto_emoji_evento" />
+
+                <TextView
+                    android:id="@+id/titulo_evento_3"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/alto_titulo_evento"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:textColor="@color/texto_claro"
+                    android:textSize="@dimen/texto_titulo" />
+
+                <TextView
+                    android:id="@+id/hora_evento_3"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:textColor="@color/gris_secundario"
+                    android:textSize="@dimen/texto_hora" />
+
+                <ImageView
+                    android:id="@+id/boton_terminar_evento_3"
+                    android:layout_width="@dimen/zona_tactil_terminar"
+                    android:layout_height="@dimen/zona_tactil_terminar"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:contentDescription="@string/terminar_evento"
+                    android:padding="2dp"
+                    android:src="@drawable/icono_terminar_claro" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/fila_evento_4"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/barra_evento_4"
+                    android:layout_width="@dimen/barra_color_ancho"
+                    android:layout_height="@dimen/barra_color_alto"
+                    android:background="@color/categoria_personal" />
+
+                <TextView
+                    android:id="@+id/emoji_evento_4"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/caja_emoji_tamano"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:textSize="@dimen/texto_emoji_evento" />
+
+                <TextView
+                    android:id="@+id/titulo_evento_4"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/alto_titulo_evento"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:textColor="@color/texto_claro"
+                    android:textSize="@dimen/texto_titulo" />
+
+                <TextView
+                    android:id="@+id/hora_evento_4"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:textColor="@color/gris_secundario"
+                    android:textSize="@dimen/texto_hora" />
+
+                <ImageView
+                    android:id="@+id/boton_terminar_evento_4"
+                    android:layout_width="@dimen/zona_tactil_terminar"
+                    android:layout_height="@dimen/zona_tactil_terminar"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:contentDescription="@string/terminar_evento"
+                    android:padding="2dp"
+                    android:src="@drawable/icono_terminar_claro" />
+            </LinearLayout>
+
+        <TextView
+            android:id="@+id/separador_vertical"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/rotulo_recordatorios"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/alto_rotulo"
+            android:layout_marginTop="@dimen/aire_rotulo_arriba"
+            android:gravity="center_vertical"
+            android:letterSpacing="0.09"
+            android:maxLines="1"
+            android:text="@string/rotulo_recordatorios"
+            android:textAllCaps="true"
+            android:textColor="@color/gris_secundario"
+            android:textSize="@dimen/texto_rotulo"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/mensaje_recordatorios"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/sin_recordatorios"
+            android:textColor="@color/gris_secundario"
+            android:textSize="@dimen/texto_vacio"
+            android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/fila_recordatorio_0"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/casilla_recordatorio_0"
+                    android:layout_width="@dimen/casilla_circular_tamano"
+                    android:layout_height="@dimen/casilla_circular_tamano"
+                    android:contentDescription="@string/terminar_recordatorio"
+                    android:src="@drawable/casilla_circular_claro" />
+
+                <TextView
+                    android:id="@+id/titulo_recordatorio_0"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/alto_titulo_evento"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:textColor="@color/texto_claro"
+                    android:textSize="@dimen/texto_titulo" />
+
+                <TextView
+                    android:id="@+id/hora_recordatorio_0"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:textColor="@color/gris_secundario"
+                    android:textSize="@dimen/texto_hora" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/fila_recordatorio_1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/casilla_recordatorio_1"
+                    android:layout_width="@dimen/casilla_circular_tamano"
+                    android:layout_height="@dimen/casilla_circular_tamano"
+                    android:contentDescription="@string/terminar_recordatorio"
+                    android:src="@drawable/casilla_circular_claro" />
+
+                <TextView
+                    android:id="@+id/titulo_recordatorio_1"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/alto_titulo_evento"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:textColor="@color/texto_claro"
+                    android:textSize="@dimen/texto_titulo" />
+
+                <TextView
+                    android:id="@+id/hora_recordatorio_1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:textColor="@color/gris_secundario"
+                    android:textSize="@dimen/texto_hora" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/fila_recordatorio_2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/casilla_recordatorio_2"
+                    android:layout_width="@dimen/casilla_circular_tamano"
+                    android:layout_height="@dimen/casilla_circular_tamano"
+                    android:contentDescription="@string/terminar_recordatorio"
+                    android:src="@drawable/casilla_circular_claro" />
+
+                <TextView
+                    android:id="@+id/titulo_recordatorio_2"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/alto_titulo_evento"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:textColor="@color/texto_claro"
+                    android:textSize="@dimen/texto_titulo" />
+
+                <TextView
+                    android:id="@+id/hora_recordatorio_2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:textColor="@color/gris_secundario"
+                    android:textSize="@dimen/texto_hora" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/fila_recordatorio_3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/casilla_recordatorio_3"
+                    android:layout_width="@dimen/casilla_circular_tamano"
+                    android:layout_height="@dimen/casilla_circular_tamano"
+                    android:contentDescription="@string/terminar_recordatorio"
+                    android:src="@drawable/casilla_circular_claro" />
+
+                <TextView
+                    android:id="@+id/titulo_recordatorio_3"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/alto_titulo_evento"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:textColor="@color/texto_claro"
+                    android:textSize="@dimen/texto_titulo" />
+
+                <TextView
+                    android:id="@+id/hora_recordatorio_3"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/separacion_horizontal"
+                    android:textColor="@color/gris_secundario"
+                    android:textSize="@dimen/texto_hora" />
+            </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

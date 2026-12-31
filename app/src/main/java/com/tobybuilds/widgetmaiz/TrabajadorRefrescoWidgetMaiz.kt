@@ -15,8 +15,7 @@ class TrabajadorRefrescoWidgetMaiz(
         } catch (t: Throwable) {
             android.util.Log.e("WidgetMaiz", "Fallo el clima en el trabajador", t)
         }
-        ActualizadorMosaico.actualizarTodos(applicationContext)
-        ActualizadorGira.actualizarTodos(applicationContext)
+        ActualizadorWidgetMaiz.actualizarTodos(applicationContext)
         return Result.success()
     }
 }
