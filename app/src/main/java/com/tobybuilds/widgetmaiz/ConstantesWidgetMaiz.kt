@@ -15,6 +15,13 @@ object ConstantesWidgetMaiz {
     const val PERMISO_LEER_RECORDATORIOS = "com.tobybuilds.recordatorio.permission.READ_TASKS"
     const val PERMISO_ESCRIBIR_RECORDATORIOS = "com.tobybuilds.recordatorio.permission.WRITE_TASKS"
 
+    // YouVersion (la app de Biblia de Toby) y la version Reina Valera 1909 en bible.com.
+    // El id 1718 es el de la RVR09; el enlace abre el pasaje y, si la app esta
+    // instalada, Android lo manda a ella.
+    const val PAQUETE_YOUVERSION = "com.sirma.mobile.bible.android"
+    const val VERSION_YOUVERSION = "1718"
+    const val URL_BIBLIA = "https://www.bible.com/bible/"
+
     const val ACCION_DATOS = "com.tobybuilds.widgetmaiz.DATOS"
     const val ACCION_TERMINAR_EVENTO = "com.tobybuilds.widgetmaiz.ACCION_TERMINAR_EVENTO"
     const val ACCION_TERMINAR_RECORDATORIO = "com.tobybuilds.widgetmaiz.ACCION_TERMINAR_RECORDATORIO"

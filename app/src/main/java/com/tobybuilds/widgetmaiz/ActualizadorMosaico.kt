@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.net.Uri
 import android.util.Log
 import android.util.TypedValue
 import android.view.View
@@ -434,6 +435,43 @@ object ActualizadorMosaico {
         vistas.setTextColor(
             R.id.texto_versiculo,
             ContextCompat.getColor(contexto, R.color.texto_oscuro)
+        )
+        // Toda la tarjeta del versiculo abre el pasaje en YouVersion; si la app no
+        // esta, el mismo enlace lo abre el navegador en bible.com.
+        vistas.setOnClickPendingIntent(
+            R.id.modulo_versiculo,
+            intentVersiculo(contexto, versiculo.referencia)
+        )
+    }
+
+    // Enlace al pasaje del dia: https://www.bible.com/bible/1718/JHN.10.37
+    // La referencia viene como "JHN 10:37" (libro, capitulo y versiculo).
+    private fun urlPasaje(referencia: String): String {
+        val partes = referencia.trim().split(" ")
+        if (partes.size != 2) return ConstantesWidgetMaiz.URL_BIBLIA + ConstantesWidgetMaiz.VERSION_YOUVERSION
+        val libro = partes[0]
+        val capituloYVersiculo = partes[1].split(":")
+        val capitulo = capituloYVersiculo.getOrNull(0).orEmpty()
+        val versiculo = capituloYVersiculo.getOrNull(1).orEmpty()
+        if (capitulo.isEmpty()) {
+            return ConstantesWidgetMaiz.URL_BIBLIA + ConstantesWidgetMaiz.VERSION_YOUVERSION
+        }
+        val pasaje = if (versiculo.isEmpty()) libro + "." + capitulo else libro + "." + capitulo + "." + versiculo
+        return ConstantesWidgetMaiz.URL_BIBLIA + ConstantesWidgetMaiz.VERSION_YOUVERSION + "/" + pasaje
+    }
+
+    private fun intentVersiculo(contexto: Context, referencia: String): PendingIntent {
+        val abrir = Intent(Intent.ACTION_VIEW, Uri.parse(urlPasaje(referencia)))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val enYouVersion = Intent(abrir).setPackage(ConstantesWidgetMaiz.PAQUETE_YOUVERSION)
+        val elegido = if (contexto.packageManager.resolveActivity(enYouVersion, 0) != null) {
+            enYouVersion
+        } else {
+            abrir
+        }
+        return PendingIntent.getActivity(
+            contexto, 800, elegido,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
     }
 

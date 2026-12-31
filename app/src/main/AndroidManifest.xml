@@ -13,6 +13,12 @@
         <package android:name="com.tobybuilds.recordatorio" />
         <provider android:authorities="org.fossify.calendar.widget" />
         <provider android:authorities="com.tobybuilds.recordatorio.api" />
+        <!-- Para poder mandar el versiculo a YouVersion y, si no esta, al navegador. -->
+        <package android:name="com.sirma.mobile.bible.android" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" android:host="www.bible.com" />
+        </intent>
     </queries>
 
     <application
