@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Tamano decidido por Toby: 4x4. El 4x3 se ve agolpado para el y no se
+     cambia sin preguntarle antes. (31 de diciembre de 2026) -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/descripcion_widget_mosaico"
     android:initialLayout="@layout/widget_mosaico"
@@ -7,6 +9,6 @@
     android:previewLayout="@layout/widget_mosaico"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="4"
-    android:targetCellHeight="3"
+    android:targetCellHeight="4"
     android:updatePeriodMillis="0"
     android:widgetCategory="home_screen" />
