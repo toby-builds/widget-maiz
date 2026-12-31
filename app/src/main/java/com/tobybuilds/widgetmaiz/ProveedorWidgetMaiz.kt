@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import java.util.concurrent.Executors
 
 class ProveedorWidgetMaiz : AppWidgetProvider() {
@@ -29,7 +30,7 @@ class ProveedorWidgetMaiz : AppWidgetProvider() {
         val resultadoPendiente = goAsync()
         ejecutor.execute {
             try {
-                ActualizadorWidgetMaiz.actualizarTodos(contexto.applicationContext)
+                refrescarSeguro(contexto.applicationContext)
             } finally {
                 resultadoPendiente.finish()
             }
@@ -49,7 +50,7 @@ class ProveedorWidgetMaiz : AppWidgetProvider() {
                 ejecutor.execute {
                     try {
                         ProgramadorRefresco.programarTrabajoPeriodico(contexto.applicationContext)
-                        ActualizadorWidgetMaiz.actualizarTodos(contexto.applicationContext)
+                        refrescarSeguro(contexto.applicationContext)
                     } finally {
                         resultadoPendiente.finish()
                     }
@@ -65,7 +66,7 @@ class ProveedorWidgetMaiz : AppWidgetProvider() {
                         if (id >= 0L) {
                             RepositorioWidgetMaiz(contexto.applicationContext).terminarEvento(id, inicio)
                         }
-                        ActualizadorWidgetMaiz.actualizarTodos(contexto.applicationContext)
+                        refrescarSeguro(contexto.applicationContext)
                     } finally {
                         resultadoPendiente.finish()
                     }
@@ -80,12 +81,20 @@ class ProveedorWidgetMaiz : AppWidgetProvider() {
                         if (id >= 0L) {
                             RepositorioWidgetMaiz(contexto.applicationContext).terminarRecordatorio(id)
                         }
-                        ActualizadorWidgetMaiz.actualizarTodos(contexto.applicationContext)
+                        refrescarSeguro(contexto.applicationContext)
                     } finally {
                         resultadoPendiente.finish()
                     }
                 }
             }
         }
+    }
+}
+
+private fun ProveedorWidgetMaiz.refrescarSeguro(contexto: Context) {
+    try {
+        ActualizadorWidgetMaiz.actualizarTodos(contexto)
+    } catch (t: Throwable) {
+        Log.e("WidgetMaiz", "Fallo el refresco del widget", t)
     }
 }
