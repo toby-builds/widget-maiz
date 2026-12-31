@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.os.Build
 import android.util.Log
 import android.util.TypedValue
 import android.view.View
@@ -19,24 +20,58 @@ object ActualizadorWidgetMaiz {
 
     private const val ETIQUETA = "WidgetMaiz"
 
-    private fun limitesPara(gestor: AppWidgetManager, id: Int): Pair<Int, Int> {
+    private data class FilasWidget(
+        val eventos: Int,
+        val recordatorios: Int,
+        val altoFila: Float
+    )
+
+    private fun dp(contexto: Context, recurso: Int): Int =
+        (contexto.resources.getDimensionPixelSize(recurso) /
+            contexto.resources.displayMetrics.density).toInt()
+
+    private fun limitesPara(
+        contexto: Context,
+        gestor: AppWidgetManager,
+        id: Int,
+        eventosDisponibles: Int,
+        recordatoriosDisponibles: Int
+    ): FilasWidget {
         val opciones = gestor.getAppWidgetOptions(id)
         val altoMin = opciones.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 180)
         val altoMax = opciones.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, altoMin)
         val alto = if (altoMax > altoMin) altoMax else altoMin
-        val eventos = when {
-            alto >= 300 -> 6
-            alto >= 220 -> 4
-            alto >= 150 -> 3
-            else -> 2
+
+        val altoFilaEvento = dp(contexto, R.dimen.alto_fila_evento)
+        val altoFilaRecordatorio = dp(contexto, R.dimen.alto_fila_recordatorio)
+        val fijo = 2 * dp(contexto, R.dimen.relleno_vertical) +
+            dp(contexto, R.dimen.alto_linea_fecha) +
+            2 * (dp(contexto, R.dimen.aire_rotulo_arriba) + dp(contexto, R.dimen.alto_rotulo)) +
+            dp(contexto, R.dimen.raya_separadora_alto) +
+            2 * dp(contexto, R.dimen.aire_raya)
+        val disponible = (alto - fijo).coerceAtLeast(0)
+
+        val recordatorios = if (altoFilaRecordatorio > 0) {
+            minOf(recordatoriosDisponibles, disponible * 45 / 100 / altoFilaRecordatorio)
+        } else {
+            0
         }
-        val recordatorios = when {
-            alto >= 340 -> 4
-            alto >= 200 -> 2
-            else -> 1
+        val usadoPorRecordatorios = recordatorios * altoFilaRecordatorio
+        val eventos = if (altoFilaEvento > 0) {
+            minOf(eventosDisponibles, (disponible - usadoPorRecordatorios).coerceAtLeast(0) / altoFilaEvento)
+        } else {
+            0
         }
-        Log.i(ETIQUETA, "widget " + id + " alto=" + alto + "dp eventos=" + eventos + " recordatorios=" + recordatorios)
-        return eventos to recordatorios
+
+        val filas = eventos + recordatorios
+        val altoFila = if (filas > 0) (disponible.toFloat() / filas) else 0f
+        Log.i(
+            ETIQUETA,
+            "widget " + id + " alto=" + alto + "dp fijo=" + fijo + "dp disponible=" + disponible +
+                "dp filas=" + filas + " (eventos=" + eventos + " recordatorios=" + recordatorios + ")" +
+                " altoFila=" + altoFila.toInt() + "dp"
+        )
+        return FilasWidget(eventos, recordatorios, altoFila)
     }
 
     private fun formatearHora(millis: Long): String =
@@ -147,9 +182,11 @@ object ActualizadorWidgetMaiz {
         val preferencias = PreferenciasWidgetMaiz(contexto)
 
         ids.forEach { id ->
-            val limites = limitesPara(gestor, id)
+            val eventos = datos.resultadoEventos.eventos.size
+            val recordatorios = datos.resultadoRecordatorios.recordatorios.size
+            val limites = limitesPara(contexto, gestor, id, eventos, recordatorios)
             val vistas = try {
-                construirVistas(contexto, datos, preferencias, limites.first, limites.second)
+                construirVistas(contexto, datos, preferencias, limites)
             } catch (t: Throwable) {
                 Log.e(ETIQUETA, "No se pudo construir el widget; uso la vista de respaldo", t)
                 vistasDeRespaldo(contexto)
@@ -164,8 +201,7 @@ object ActualizadorWidgetMaiz {
         contexto: Context,
         datos: DatosWidgetMaiz,
         preferencias: PreferenciasWidgetMaiz,
-        maxEventos: Int,
-        maxRecordatorios: Int
+        limites: FilasWidget
     ): RemoteViews {
         val vistas = RemoteViews(contexto.packageName, R.layout.widget_panel)
 
@@ -215,8 +251,8 @@ object ActualizadorWidgetMaiz {
         vistas.setTextColor(R.id.rotulo_recordatorios, colorSecundario)
         vistas.setTextViewTextSize(R.id.rotulo_recordatorios, TypedValue.COMPLEX_UNIT_PX, tamRotulo)
 
-        poblarEventos(contexto, vistas, datos.resultadoEventos, colorTexto, colorSecundario, tamTitulo, tamHora, tamVacio, esOscuro, maxEventos)
-        poblarRecordatorios(contexto, vistas, datos.resultadoRecordatorios, colorTexto, colorSecundario, tamTitulo, tamHora, tamVacio, esOscuro, maxRecordatorios)
+        poblarEventos(contexto, vistas, datos.resultadoEventos, colorTexto, colorSecundario, tamTitulo, tamHora, tamVacio, esOscuro, limites)
+        poblarRecordatorios(contexto, vistas, datos.resultadoRecordatorios, colorTexto, colorSecundario, tamTitulo, tamHora, tamVacio, esOscuro, limites)
 
         return vistas
     }
@@ -231,7 +267,7 @@ object ActualizadorWidgetMaiz {
         tamHora: Float,
         tamVacio: Float,
         esOscuro: Boolean,
-        maximo: Int
+        limites: FilasWidget
     ) {
         if (!resultado.tienePermiso) {
             vistas.setViewVisibility(R.id.mensaje_eventos, View.VISIBLE)
@@ -265,9 +301,12 @@ object ActualizadorWidgetMaiz {
         val recursoCheck = if (esOscuro) R.drawable.icono_terminar_oscuro else R.drawable.icono_terminar_claro
 
         for (indice in 0 until ConstantesWidgetMaiz.MAX_FILAS_EVENTOS) {
-            if (indice < resultado.eventos.size && indice < maximo) {
+            if (indice < resultado.eventos.size && indice < limites.eventos) {
                 val evento = resultado.eventos[indice]
                 vistas.setViewVisibility(idsFilasEventos[indice], View.VISIBLE)
+                if (limites.altoFila > 0f && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    vistas.setViewLayoutHeight(idsFilasEventos[indice], limites.altoFila, TypedValue.COMPLEX_UNIT_DIP)
+                }
                 vistas.setInt(idsBarrasEventos[indice], "setBackgroundColor", evento.color)
                 vistas.setTextViewText(idsEmojisEventos[indice], evento.emojis)
                 vistas.setTextViewText(idsTitulosEventos[indice], evento.titulo)
@@ -309,7 +348,7 @@ object ActualizadorWidgetMaiz {
         tamHora: Float,
         tamVacio: Float,
         esOscuro: Boolean,
-        maximo: Int
+        limites: FilasWidget
     ) {
         if (!resultado.tienePermiso) {
             vistas.setViewVisibility(R.id.mensaje_recordatorios, View.VISIBLE)
@@ -343,9 +382,12 @@ object ActualizadorWidgetMaiz {
         val recursoCasilla = if (esOscuro) R.drawable.casilla_circular_oscuro else R.drawable.casilla_circular_claro
 
         for (indice in 0 until ConstantesWidgetMaiz.MAX_FILAS_RECORDATORIOS) {
-            if (indice < resultado.recordatorios.size && indice < maximo) {
+            if (indice < resultado.recordatorios.size && indice < limites.recordatorios) {
                 val recordatorio = resultado.recordatorios[indice]
                 vistas.setViewVisibility(idsFilasRecordatorios[indice], View.VISIBLE)
+                if (limites.altoFila > 0f && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    vistas.setViewLayoutHeight(idsFilasRecordatorios[indice], limites.altoFila, TypedValue.COMPLEX_UNIT_DIP)
+                }
                 vistas.setImageViewResource(idsCasillasRecordatorios[indice], recursoCasilla)
                 vistas.setTextViewText(idsTitulosRecordatorios[indice], recordatorio.titulo)
                 vistas.setTextColor(idsTitulosRecordatorios[indice], colorTexto)
