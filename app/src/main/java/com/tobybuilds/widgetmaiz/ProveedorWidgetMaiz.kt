@@ -1,51 +1,19 @@
 package com.tobybuilds.widgetmaiz
 
-import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.util.Log
 import java.util.concurrent.Executors
 
+/**
+ * Ya no es un widget: el de columnas salio de la app. Queda solo como receptor de
+ * las acciones rapidas del mosaico (terminar evento o recordatorio) y del aviso de
+ * datos, que es a donde apuntan sus botones.
+ */
 class ProveedorWidgetMaiz : AppWidgetProvider() {
 
     private val ejecutor = Executors.newSingleThreadExecutor()
-
-    override fun onEnabled(contexto: Context) {
-        super.onEnabled(contexto)
-        ProgramadorRefresco.programarTrabajoPeriodico(contexto)
-    }
-
-    override fun onDisabled(contexto: Context) {
-        super.onDisabled(contexto)
-        ProgramadorRefresco.cancelarTrabajoPeriodico(contexto)
-        ProgramadorRefresco.cancelarAlarma(contexto)
-    }
-
-    override fun onUpdate(
-        contexto: Context,
-        appWidgetManager: AppWidgetManager,
-        appWidgetIds: IntArray
-    ) {
-        val resultadoPendiente = goAsync()
-        ejecutor.execute {
-            try {
-                refrescarSeguro(contexto.applicationContext)
-            } finally {
-                resultadoPendiente.finish()
-            }
-        }
-    }
-
-    override fun onAppWidgetOptionsChanged(
-        contexto: Context,
-        appWidgetManager: AppWidgetManager,
-        appWidgetId: Int,
-        nuevasOpciones: android.os.Bundle
-    ) {
-        super.onAppWidgetOptionsChanged(contexto, appWidgetManager, appWidgetId, nuevasOpciones)
-        refrescarSeguro(contexto.applicationContext)
-    }
 
     override fun onReceive(contexto: Context, intent: Intent) {
         super.onReceive(contexto, intent)
@@ -103,8 +71,13 @@ class ProveedorWidgetMaiz : AppWidgetProvider() {
 
 private fun ProveedorWidgetMaiz.refrescarSeguro(contexto: Context) {
     try {
-        ActualizadorWidgetMaiz.actualizarTodos(contexto)
+        ActualizadorMosaico.actualizarTodos(contexto)
     } catch (t: Throwable) {
-        Log.e("WidgetMaiz", "Fallo el refresco del widget", t)
+        Log.e("WidgetMaiz", "Fallo el refresco del mosaico", t)
+    }
+    try {
+        ActualizadorGira.actualizarTodos(contexto)
+    } catch (t: Throwable) {
+        Log.e("WidgetMaiz", "Fallo el refresco del widget que gira", t)
     }
 }

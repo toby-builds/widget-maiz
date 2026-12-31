@@ -192,7 +192,7 @@ class ActividadAjustes : Activity() {
     private fun probarInflado() {
         val texto = findViewById<TextView>(R.id.texto_autodiagnostico)
         val mensaje = try {
-            val vistas = RemoteViews(packageName, R.layout.widget_panel)
+            val vistas = RemoteViews(packageName, R.layout.widget_mosaico)
             vistas.apply(this, FrameLayout(this))
             "Widget OK: el layout se pinta sin errores."
         } catch (t: Throwable) {
