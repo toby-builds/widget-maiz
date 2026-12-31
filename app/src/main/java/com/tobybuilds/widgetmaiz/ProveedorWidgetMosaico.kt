@@ -23,6 +23,15 @@ class ProveedorWidgetMosaico : AppWidgetProvider() {
         ejecutor.execute {
             try {
                 refrescar(contexto.applicationContext)
+                // Al colocar el widget, el lanzador todavia no sabe el tamaño real y la
+                // primera pintura sale sin semana ni partidos. Se repinta en cuanto lo sabe.
+                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                    try {
+                        ActualizadorMosaico.actualizarTodos(contexto.applicationContext)
+                    } catch (t: Throwable) {
+                        Log.e("WidgetMaizMosaico", "Fallo el segundo pintado", t)
+                    }
+                }, 2500)
             } finally {
                 pendiente.finish()
             }

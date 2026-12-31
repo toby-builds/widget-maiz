@@ -31,8 +31,9 @@ object ActualizadorMosaico {
     private const val ETIQUETA = "WidgetMaizMosaico"
     // Con 4x4 (el tamaño que usa Toby) el mosaico tiene que salir completo: el alto
     // manda, no el ancho.
-    private const val ALTO_MINIMO_GRANDE = 250
-    private const val ALTO_MINIMO_MEDIANO = 200
+    // 4x3 es el tamaño de referencia: desde ahi el mosaico sale completo.
+    private const val ALTO_MINIMO_GRANDE = 195
+    private const val ALTO_MINIMO_MEDIANO = 150
     private const val MAXIMO_PARTIDOS = 6
     private const val MAXIMO_RECORDATORIOS = 4
 
@@ -81,7 +82,7 @@ object ActualizadorMosaico {
         R.id.dia_punto_4, R.id.dia_punto_5, R.id.dia_punto_6
     )
 
-    data class Forma(val breve: Boolean, val grande: Boolean)
+    data class Forma(val breve: Boolean, val grande: Boolean, val alto: Int)
 
     fun actualizarTodos(contexto: Context) {
         val gestor = AppWidgetManager.getInstance(contexto)
@@ -115,9 +116,22 @@ object ActualizadorMosaico {
     }
 
     fun formaPara(alto: Int, ancho: Int): Forma = when {
-        alto < ALTO_MINIMO_MEDIANO -> Forma(breve = true, grande = false)
-        alto >= ALTO_MINIMO_GRANDE -> Forma(breve = false, grande = true)
-        else -> Forma(breve = false, grande = false)
+        alto < ALTO_MINIMO_MEDIANO -> Forma(breve = true, grande = false, alto = alto)
+        alto >= ALTO_MINIMO_GRANDE -> Forma(breve = false, grande = true, alto = alto)
+        else -> Forma(breve = false, grande = false, alto = alto)
+    }
+
+    // Cuantas filas caben sin que se pisen, segun el alto real.
+    private fun filasRecordatorios(alto: Int): Int = when {
+        alto >= 320 -> 4
+        alto >= 270 -> 3
+        else -> 2
+    }
+
+    private fun filasPartidos(alto: Int): Int = when {
+        alto >= 320 -> 6
+        alto >= 270 -> 4
+        else -> 2
     }
 
     private fun hora(millis: Long): String =
@@ -230,7 +244,12 @@ object ActualizadorMosaico {
 
         if (forma.breve) return vistas
 
-        // acciones rapidas
+        // acciones rapidas: con poco alto, solo Hecho y Nuevo
+        if (forma.alto < 270) {
+            vistas.setViewVisibility(R.id.acciones_segunda_fila, View.GONE)
+        } else {
+            vistas.setViewVisibility(R.id.acciones_segunda_fila, View.VISIBLE)
+        }
         vistas.setOnClickPendingIntent(R.id.boton_hecho, intentHecho(contexto, evento, recordatorio))
         vistas.setOnClickPendingIntent(R.id.boton_nuevo, intentAbrirRecordatorio(contexto, 1))
         vistas.setOnClickPendingIntent(R.id.boton_dia, intentAbrirCalendario(contexto, 2))
@@ -248,8 +267,9 @@ object ActualizadorMosaico {
         } else {
             vistas.setViewVisibility(R.id.modulo_recordatorios, View.VISIBLE)
         }
+        val topeRecordatorios = filasRecordatorios(forma.alto)
         for (indice in idsRecFila.indices) {
-            if (indice < recordatorios.size && indice < MAXIMO_RECORDATORIOS) {
+            if (indice < recordatorios.size && indice < topeRecordatorios) {
                 val item = recordatorios[indice]
                 vistas.setViewVisibility(idsRecFila[indice], View.VISIBLE)
                 vistas.setTextViewText(idsRecTitulo[indice], ActualizadorWidgetMaiz.tituloLegible(item.titulo, true))
@@ -277,7 +297,7 @@ object ActualizadorMosaico {
             vistas.setViewVisibility(R.id.fila_partidos, View.GONE)
         } else {
             vistas.setViewVisibility(R.id.fila_partidos, View.VISIBLE)
-            pintarPartidos(contexto, vistas, datos, colorTexto, colorGris)
+            pintarPartidos(contexto, vistas, datos, colorTexto, colorGris, filasPartidos(forma.alto))
         }
         pintarVersiculo(contexto, vistas, colorTexto, colorAmbar)
         return vistas
@@ -353,11 +373,12 @@ object ActualizadorMosaico {
         vistas: RemoteViews,
         datos: DatosWidgetMaiz,
         colorTexto: Int,
-        colorGris: Int
+        colorGris: Int,
+        tope: Int
     ) {
         val eventos = datos.resultadoEventos.eventos
         for (indice in idsPartidoFila.indices) {
-            if (indice < eventos.size && indice < MAXIMO_PARTIDOS) {
+            if (indice < eventos.size && indice < tope) {
                 val evento = eventos[indice]
                 vistas.setViewVisibility(idsPartidoFila[indice], View.VISIBLE)
                 vistas.setTextViewText(idsPartidoEmoji[indice], ActualizadorWidgetMaiz.graficosDeFila(evento))

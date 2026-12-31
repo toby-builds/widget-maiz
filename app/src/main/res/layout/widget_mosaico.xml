@@ -10,7 +10,7 @@
         android:id="@+id/tarjeta"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/fondo_tarjeta_claro"
+        android:background="@drawable/fondo_tarjeta_mosaico_claro"
         android:orientation="vertical"
         android:padding="@dimen/mosaico_relleno">
         <LinearLayout
@@ -189,6 +189,7 @@
                 </LinearLayout>
                 </LinearLayout>
                 <LinearLayout
+                    android:id="@+id/acciones_segunda_fila"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_marginTop="5dp"
@@ -290,7 +291,7 @@
                         android:layout_marginStart="5dp"
                         android:layout_weight="1"
                         android:ellipsize="end"
-                        android:maxLines="1"
+                        android:maxLines="2"
                         android:textColor="@color/texto_oscuro"
                         android:textSize="@dimen/mosaico_texto_fila" />
                     <TextView
@@ -321,7 +322,7 @@
                         android:layout_marginStart="5dp"
                         android:layout_weight="1"
                         android:ellipsize="end"
-                        android:maxLines="1"
+                        android:maxLines="2"
                         android:textColor="@color/texto_oscuro"
                         android:textSize="@dimen/mosaico_texto_fila" />
                     <TextView
@@ -352,7 +353,7 @@
                         android:layout_marginStart="5dp"
                         android:layout_weight="1"
                         android:ellipsize="end"
-                        android:maxLines="1"
+                        android:maxLines="2"
                         android:textColor="@color/texto_oscuro"
                         android:textSize="@dimen/mosaico_texto_fila" />
                     <TextView
@@ -383,7 +384,7 @@
                         android:layout_marginStart="5dp"
                         android:layout_weight="1"
                         android:ellipsize="end"
-                        android:maxLines="1"
+                        android:maxLines="2"
                         android:textColor="@color/texto_oscuro"
                         android:textSize="@dimen/mosaico_texto_fila" />
                     <TextView
@@ -888,9 +889,10 @@
                 <TextView
                     android:id="@+id/rotulo_versiculo"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="1dp"
+                    android:layout_height="@dimen/mosaico_alto_rotulo_versiculo"
                     android:ellipsize="end"
+                    android:gravity="center_vertical"
+                    android:includeFontPadding="false"
                     android:letterSpacing="0.08"
                     android:maxLines="1"
                     android:textColor="@color/ambar"
