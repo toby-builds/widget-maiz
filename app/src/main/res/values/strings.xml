@@ -38,6 +38,8 @@
     <string name="boton_guardar_ciudad">Guardar ciudad</string>
     <string name="ciudad_guardada">Ciudad guardada: %1$s</string>
     <string name="ciudad_no_encontrada">No encontre esa ciudad. Revisa el nombre.</string>
+    <string name="buscando_ciudad">Buscando la ciudad…</string>
+    <string name="ciudad_varias">%1$d ciudades con ese nombre. Elige la tuya:</string>
     <string name="ciudad_sin_internet">Sin internet: no pude comprobar la ciudad.</string>
     <string name="clima_sin_datos">Sin datos del clima todavia.</string>
 </resources>

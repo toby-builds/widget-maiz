@@ -3,10 +3,10 @@
     <dimen name="ancho_referencia_widget">328dp</dimen>
     <dimen name="esquinas_fondo">16dp</dimen>
     <dimen name="margen_exterior">6dp</dimen>
-    <dimen name="alto_clima">11dp</dimen>
-    <dimen name="texto_clima">10sp</dimen>
-    <dimen name="alto_banda">26dp</dimen>
-    <dimen name="aire_banda">2dp</dimen>
+    <dimen name="alto_clima">17dp</dimen>
+    <dimen name="texto_clima">11sp</dimen>
+    <dimen name="alto_banda">30dp</dimen>
+    <dimen name="aire_banda">3dp</dimen>
     <dimen name="ancho_separador">1dp</dimen>
     <dimen name="aire_columna">6dp</dimen>
 
@@ -14,20 +14,20 @@
     <dimen name="relleno_vertical">6dp</dimen>
 
     <dimen name="texto_fecha">11sp</dimen>
-    <dimen name="alto_linea_fecha">16dp</dimen>
+    <dimen name="alto_linea_fecha">18dp</dimen>
 
     <dimen name="texto_rotulo">8sp</dimen>
-    <dimen name="alto_rotulo">10dp</dimen>
+    <dimen name="alto_rotulo">11dp</dimen>
     <dimen name="aire_rotulo_arriba">4dp</dimen>
 
-    <dimen name="alto_fila_evento">22dp</dimen>
+    <dimen name="alto_fila_evento">24dp</dimen>
     <dimen name="barra_color_ancho">4dp</dimen>
-    <dimen name="barra_color_alto">16dp</dimen>
+    <dimen name="barra_color_alto">17dp</dimen>
     <dimen name="esquinas_barra_color">2dp</dimen>
-    <dimen name="caja_emoji_tamano">12dp</dimen>
-    <dimen name="texto_emoji_evento">11sp</dimen>
+    <dimen name="caja_emoji_tamano">14dp</dimen>
+    <dimen name="texto_emoji_evento">10sp</dimen>
     <dimen name="texto_titulo">12sp</dimen>
-    <dimen name="alto_titulo_evento">14dp</dimen>
+    <dimen name="alto_titulo_evento">17dp</dimen>
     <dimen name="texto_hora">9sp</dimen>
     <dimen name="zona_tactil_terminar">18dp</dimen>
     <dimen name="icono_terminar_tamano">16dp</dimen>
@@ -35,7 +35,7 @@
     <dimen name="raya_separadora_alto">1dp</dimen>
     <dimen name="aire_raya">6dp</dimen>
 
-    <dimen name="alto_fila_recordatorio">20dp</dimen>
+    <dimen name="alto_fila_recordatorio">24dp</dimen>
     <dimen name="casilla_circular_tamano">14dp</dimen>
     <dimen name="borde_casilla_ancho">1.5dp</dimen>
 

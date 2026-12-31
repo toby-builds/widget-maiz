@@ -141,10 +141,11 @@
 
                 <TextView
                     android:id="@+id/emoji_evento_0"
-                    android:layout_width="@dimen/caja_emoji_tamano"
+                    android:layout_width="wrap_content"
                     android:layout_height="@dimen/caja_emoji_tamano"
                     android:layout_marginStart="@dimen/separacion_horizontal"
                     android:gravity="center"
+                    android:maxLines="1"
                     android:textSize="@dimen/texto_emoji_evento" />
 
                 <TextView
@@ -193,10 +194,11 @@
 
                 <TextView
                     android:id="@+id/emoji_evento_1"
-                    android:layout_width="@dimen/caja_emoji_tamano"
+                    android:layout_width="wrap_content"
                     android:layout_height="@dimen/caja_emoji_tamano"
                     android:layout_marginStart="@dimen/separacion_horizontal"
                     android:gravity="center"
+                    android:maxLines="1"
                     android:textSize="@dimen/texto_emoji_evento" />
 
                 <TextView
@@ -245,10 +247,11 @@
 
                 <TextView
                     android:id="@+id/emoji_evento_2"
-                    android:layout_width="@dimen/caja_emoji_tamano"
+                    android:layout_width="wrap_content"
                     android:layout_height="@dimen/caja_emoji_tamano"
                     android:layout_marginStart="@dimen/separacion_horizontal"
                     android:gravity="center"
+                    android:maxLines="1"
                     android:textSize="@dimen/texto_emoji_evento" />
 
                 <TextView
@@ -297,10 +300,11 @@
 
                 <TextView
                     android:id="@+id/emoji_evento_3"
-                    android:layout_width="@dimen/caja_emoji_tamano"
+                    android:layout_width="wrap_content"
                     android:layout_height="@dimen/caja_emoji_tamano"
                     android:layout_marginStart="@dimen/separacion_horizontal"
                     android:gravity="center"
+                    android:maxLines="1"
                     android:textSize="@dimen/texto_emoji_evento" />
 
                 <TextView
@@ -349,10 +353,11 @@
 
                 <TextView
                     android:id="@+id/emoji_evento_4"
-                    android:layout_width="@dimen/caja_emoji_tamano"
+                    android:layout_width="wrap_content"
                     android:layout_height="@dimen/caja_emoji_tamano"
                     android:layout_marginStart="@dimen/separacion_horizontal"
                     android:gravity="center"
+                    android:maxLines="1"
                     android:textSize="@dimen/texto_emoji_evento" />
 
                 <TextView

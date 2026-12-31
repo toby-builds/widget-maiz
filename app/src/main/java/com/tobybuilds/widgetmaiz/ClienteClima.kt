@@ -17,28 +17,51 @@ object ClienteClima {
     private const val ETIQUETA = "WidgetMaizClima"
     private const val MS_CACHE = 60L * 60L * 1000L
 
-    data class Ciudad(val nombre: String, val latitud: Double, val longitud: Double)
+    // Con el pais al lado: hay muchos nombres de ciudad repetidos y asi se sabe
+    // de cual de todos se esta hablando.
+    data class Ciudad(
+        val nombre: String,
+        val region: String,
+        val pais: String,
+        val latitud: Double,
+        val longitud: Double
+    ) {
+        val etiqueta: String
+            get() = if (pais.isEmpty()) nombre else "$nombre, $pais"
 
-    fun geocodificar(nombre: String): Ciudad? {
+        val ubicacion: String
+            get() = listOf(region, pais).filter { it.isNotEmpty() }.joinToString(", ")
+    }
+
+    fun geocodificarVarias(nombre: String, limite: Int = 6): List<Ciudad> {
         val limpio = nombre.trim()
-        if (limpio.isEmpty()) return null
-        val url = "https://geocoding-api.open-meteo.com/v1/search?count=1&language=es&format=json&name=" +
-            URLEncoder.encode(limpio, "UTF-8")
-        val json = leer(url) ?: return null
+        if (limpio.isEmpty()) return emptyList()
+        val url = "https://geocoding-api.open-meteo.com/v1/search?count=" + limite +
+            "&language=es&format=json&name=" + URLEncoder.encode(limpio, "UTF-8")
+        val json = leer(url) ?: return emptyList()
         return try {
-            val resultados = JSONObject(json).optJSONArray("results") ?: return null
-            if (resultados.length() == 0) return null
-            val primero = resultados.getJSONObject(0)
-            Ciudad(
-                primero.optString("name", limpio),
-                primero.getDouble("latitude"),
-                primero.getDouble("longitude")
-            )
+            val resultados = JSONObject(json).optJSONArray("results") ?: return emptyList()
+            val salida = mutableListOf<Ciudad>()
+            for (i in 0 until resultados.length()) {
+                val fila = resultados.getJSONObject(i)
+                salida.add(
+                    Ciudad(
+                        fila.optString("name", limpio),
+                        fila.optString("admin1", ""),
+                        fila.optString("country", ""),
+                        fila.getDouble("latitude"),
+                        fila.getDouble("longitude")
+                    )
+                )
+            }
+            salida
         } catch (t: Throwable) {
             Log.e(ETIQUETA, "No pude leer la geocodificacion", t)
-            null
+            emptyList()
         }
     }
+
+    fun geocodificar(nombre: String): Ciudad? = geocodificarVarias(nombre, 1).firstOrNull()
 
     fun actualizarSiToca(contexto: Context, forzar: Boolean = false): Boolean {
         val preferencias = PreferenciasWidgetMaiz(contexto)

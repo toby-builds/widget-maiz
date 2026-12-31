@@ -5,7 +5,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.util.Log
+import android.view.View
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.RemoteViews
 import android.widget.Button
 import android.widget.EditText
@@ -13,6 +15,8 @@ import android.widget.RadioGroup
 import android.widget.TextView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class ActividadAjustes : Activity() {
 
@@ -32,6 +36,7 @@ class ActividadAjustes : Activity() {
 
         preferencias = PreferenciasWidgetMaiz(this)
         estadoPermisos = findViewById(R.id.texto_estado_permisos)
+        dejarPasarBarras()
 
         val botonPermisos = findViewById<Button>(R.id.boton_solicitar_permisos)
         botonPermisos.setOnClickListener {
@@ -86,45 +91,94 @@ class ActividadAjustes : Activity() {
         notificarCambioDatos()
     }
 
+    // Con targetSdk 35 la pantalla se dibuja de borde a borde: sin esto el titulo
+    // queda debajo de la barra de estado.
+    private fun dejarPasarBarras() {
+        val raiz = findViewById<View>(R.id.raiz)
+        val base = intArrayOf(raiz.paddingLeft, raiz.paddingTop, raiz.paddingRight, raiz.paddingBottom)
+        ViewCompat.setOnApplyWindowInsetsListener(raiz) { vista, insets ->
+            val barras = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            vista.setPadding(
+                base[0] + barras.left,
+                base[1] + barras.top,
+                base[2] + barras.right,
+                base[3] + barras.bottom
+            )
+            insets
+        }
+        ViewCompat.requestApplyInsets(raiz)
+    }
+
     private fun prepararCiudad() {
         val campo = findViewById<EditText>(R.id.campo_ciudad)
         val estado = findViewById<TextView>(R.id.texto_estado_clima)
+        val lista = findViewById<LinearLayout>(R.id.lista_ciudades)
         campo.setText(preferencias.climaCiudad)
         estado.text = preferencias.climaTexto.ifEmpty {
             getString(R.string.clima_sin_datos)
         }
 
         findViewById<Button>(R.id.boton_guardar_ciudad).setOnClickListener {
-            val nombre = campo.text.toString().trim()
-            if (nombre.isEmpty()) {
+            // Si en el campo ya dice "Bogota, Colombia", se busca solo "Bogota".
+            val consulta = campo.text.toString().substringBefore(",").trim()
+            lista.removeAllViews()
+            if (consulta.isEmpty()) {
                 estado.text = getString(R.string.ciudad_no_encontrada)
                 return@setOnClickListener
             }
-            estado.text = getString(R.string.ciudad_sin_internet)
+            estado.text = getString(R.string.buscando_ciudad)
             Thread {
-                val ciudad = ClienteClima.geocodificar(nombre)
+                val ciudades = ClienteClima.geocodificarVarias(consulta)
                 runOnUiThread {
-                    if (ciudad == null) {
-                        estado.text = getString(R.string.ciudad_no_encontrada)
-                    } else {
-                        preferencias.climaCiudad = ciudad.nombre
-                        preferencias.climaLatitud = ciudad.latitud
-                        preferencias.climaLongitud = ciudad.longitud
-                        preferencias.climaActualizado = 0L
-                        estado.text = getString(R.string.ciudad_guardada, ciudad.nombre)
-                        Thread {
-                            ClienteClima.actualizarSiToca(this, forzar = true)
-                            runOnUiThread {
-                                if (preferencias.climaTexto.isNotEmpty()) {
-                                    estado.text = preferencias.climaTexto
+                    when {
+                        ciudades.isEmpty() -> estado.text = getString(R.string.ciudad_no_encontrada)
+                        ciudades.size == 1 -> guardarCiudad(ciudades.first(), campo, estado)
+                        else -> {
+                            estado.text = getString(R.string.ciudad_varias, ciudades.size)
+                            ciudades.forEach { ciudad ->
+                                val boton = Button(this).apply {
+                                    text = if (ciudad.ubicacion.isEmpty()) {
+                                        ciudad.nombre
+                                    } else {
+                                        ciudad.nombre + " · " + ciudad.ubicacion
+                                    }
+                                    isAllCaps = false
+                                    setOnClickListener {
+                                        lista.removeAllViews()
+                                        guardarCiudad(ciudad, campo, estado)
+                                    }
                                 }
-                                notificarCambioDatos()
+                                lista.addView(boton)
                             }
-                        }.start()
+                        }
                     }
                 }
             }.start()
         }
+    }
+
+    private fun guardarCiudad(
+        ciudad: ClienteClima.Ciudad,
+        campo: EditText,
+        estado: TextView
+    ) {
+        preferencias.climaCiudad = ciudad.etiqueta
+        preferencias.climaLatitud = ciudad.latitud
+        preferencias.climaLongitud = ciudad.longitud
+        preferencias.climaActualizado = 0L
+        campo.setText(ciudad.etiqueta)
+        estado.text = getString(R.string.ciudad_guardada, ciudad.etiqueta)
+        Thread {
+            ClienteClima.actualizarSiToca(this, forzar = true)
+            runOnUiThread {
+                if (preferencias.climaTexto.isNotEmpty()) {
+                    estado.text = preferencias.climaTexto
+                }
+                notificarCambioDatos()
+            }
+        }.start()
     }
 
     private fun probarInflado() {

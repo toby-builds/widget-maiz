@@ -138,7 +138,28 @@ object ActualizadorWidgetMaiz {
         val altoMax = opciones.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, altoMin)
         val alto = if (altoMax > altoMin) altoMax else altoMin
         val ancho = opciones.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
+        val limites = calcularLimites(contexto, ancho, alto, datos, clima)
+        Log.i(
+            ETIQUETA,
+            "widget " + id + " ancho=" + ancho + "dp alto=" + alto + "dp dosColumnas=" + limites.dosColumnas +
+                " filas=" + (limites.eventos + limites.recordatorios) + " (eventos=" + limites.eventos +
+                " recordatorios=" + limites.recordatorios +
+                " banda=" + (if (limites.bandaEsEvento || limites.bandaEsRecordatorio) "si" else "no") +
+                " clima=" + (if (clima.isEmpty()) "no" else "si") +
+                ") altoFila=" + limites.altoFila.toInt() + "dp"
+        )
+        return limites
+    }
 
+    // La misma cuenta que hace el widget, pero con el ancho y el alto que le demos.
+    // Asi la captura de prueba mide exactamente lo mismo que el lanzador.
+    internal fun calcularLimites(
+        contexto: Context,
+        ancho: Int,
+        alto: Int,
+        datos: DatosWidgetMaiz,
+        clima: String
+    ): FilasWidget {
         // A poco ancho, una sola columna: los nombres caben completos.
         val dosColumnas = ancho >= ANCHO_MINIMO_DOS_COLUMNAS
 
@@ -179,7 +200,9 @@ object ActualizadorWidgetMaiz {
         val topeRecordatorios = ConstantesWidgetMaiz.MAX_FILAS_RECORDATORIOS -
             if (recordatorioProximo != null) 1 else 0
 
-        val filasQueCaben = maxOf(disponible / filaMedia, 6)
+        // Cada fila pide 24dp de alto y 4dp de aire: si no caben seis, se ven menos
+        // y respiran, en vez de amontonarse.
+        val filasQueCaben = (disponible / (filaMedia + 4)).coerceAtLeast(2)
 
         // Regla de Toby: las dos columnas con el mismo numero de filas.
         // Si hay cinco partidos y cinco recordatorios, se ven cinco y cinco.
@@ -201,13 +224,6 @@ object ActualizadorWidgetMaiz {
 
         val filas = eventos + recordatorios
         val altoFila = if (filas > 0) (disponible.toFloat() / filas) else 0f
-        Log.i(
-            ETIQUETA,
-            "widget " + id + " alto=" + alto + "dp fijo=" + fijo + "dp disponible=" + disponible +
-                "dp filas=" + filas + " (eventos=" + eventos + " recordatorios=" + recordatorios +
-                " banda=" + (if (usarBanda) "si" else "no") + " clima=" + (if (clima.isEmpty()) "no" else "si") +
-                ") altoFila=" + altoFila.toInt() + "dp"
-        )
         return FilasWidget(
             eventos,
             recordatorios,
@@ -224,7 +240,7 @@ object ActualizadorWidgetMaiz {
     private fun vistasDeRespaldo(contexto: Context): RemoteViews =
         RemoteViews(contexto.packageName, R.layout.widget_minimo)
 
-    private fun construirVistas(
+    internal fun construirVistas(
         contexto: Context,
         datos: DatosWidgetMaiz,
         preferencias: PreferenciasWidgetMaiz,
@@ -259,6 +275,7 @@ object ActualizadorWidgetMaiz {
         val tamTitulo = contexto.resources.getDimension(R.dimen.texto_titulo) * factor
         val tamHora = contexto.resources.getDimension(R.dimen.texto_hora) * factor
         val tamVacio = contexto.resources.getDimension(R.dimen.texto_vacio) * factor
+        val tamClima = contexto.resources.getDimension(R.dimen.texto_clima) * factor
 
         vistas.setInt(
             R.id.tarjeta,
@@ -270,7 +287,9 @@ object ActualizadorWidgetMaiz {
             "setBackgroundResource",
             if (esOscuro) R.drawable.fondo_destacado_oscuro else R.drawable.fondo_destacado_claro
         )
-        vistas.setInt(R.id.separador_vertical, "setBackgroundColor", colorDivisor)
+        if (limites.dosColumnas) {
+            vistas.setInt(R.id.separador_vertical, "setBackgroundColor", colorDivisor)
+        }
 
         vistas.setTextViewText(R.id.texto_fecha, formatearFechaHoy())
         vistas.setTextColor(R.id.texto_fecha, colorTexto)
@@ -282,7 +301,7 @@ object ActualizadorWidgetMaiz {
             vistas.setViewVisibility(R.id.texto_clima, View.VISIBLE)
             vistas.setTextViewText(R.id.texto_clima, clima)
             vistas.setTextColor(R.id.texto_clima, colorSecundario)
-            vistas.setTextViewTextSize(R.id.texto_clima, TypedValue.COMPLEX_UNIT_PX, tamVacio)
+            vistas.setTextViewTextSize(R.id.texto_clima, TypedValue.COMPLEX_UNIT_PX, tamClima)
         }
 
         vistas.setTextColor(R.id.rotulo_proximos, colorSecundario)
@@ -331,24 +350,11 @@ object ActualizadorWidgetMaiz {
         val titulo = if (evento != null) evento.titulo else recordatorio?.titulo ?: ""
         val todoElDia = if (evento != null) evento.todoElDia else recordatorio?.todoElDia ?: false
 
-        val rotulo = if (cuando <= ahora) {
-            contexto.getString(R.string.ahora_mismo)
-        } else {
-            val minutosTotales = ((cuando - ahora) / 60000L).toInt()
-            val horas = minutosTotales / 60
-            val minutos = minutosTotales % 60
-            if (horas >= 1) {
-                contexto.getString(R.string.en_horas_minutos, horas, minutos)
-            } else {
-                contexto.getString(R.string.en_minutos, minutos.toString())
-            }
-        }
-
         vistas.setViewVisibility(R.id.banda_ahora, View.VISIBLE)
-        vistas.setTextViewText(R.id.rotulo_ahora, contexto.getString(R.string.ahora_sigue) + " · " + rotulo)
+        vistas.setTextViewText(R.id.rotulo_ahora, contexto.getString(R.string.ahora_sigue))
         vistas.setTextColor(R.id.rotulo_ahora, ContextCompat.getColor(contexto, R.color.texto_destacado))
         vistas.setTextViewTextSize(R.id.rotulo_ahora, TypedValue.COMPLEX_UNIT_PX, tamRotulo)
-        vistas.setTextViewText(R.id.titulo_ahora, titulo)
+        vistas.setTextViewText(R.id.titulo_ahora, quitarEmojis(titulo))
         vistas.setTextColor(R.id.titulo_ahora, colorTexto)
         vistas.setTextViewTextSize(R.id.titulo_ahora, TypedValue.COMPLEX_UNIT_PX, tamTitulo)
         val textoHora = when {
@@ -410,8 +416,9 @@ object ActualizadorWidgetMaiz {
                 val evento = visibles[indice]
                 vistas.setViewVisibility(idsFilasEventos[indice], View.VISIBLE)
                 vistas.setInt(idsBarrasEventos[indice], "setBackgroundColor", evento.color)
-                vistas.setTextViewText(idsEmojisEventos[indice], evento.emojis)
-                vistas.setTextViewText(idsTitulosEventos[indice], evento.titulo)
+                val graficos = graficosDeFila(evento)
+                vistas.setTextViewText(idsEmojisEventos[indice], graficos)
+                vistas.setTextViewText(idsTitulosEventos[indice], tituloLegible(evento.titulo, graficos.isNotEmpty()))
                 vistas.setTextColor(idsTitulosEventos[indice], colorTexto)
                 vistas.setTextViewTextSize(idsTitulosEventos[indice], TypedValue.COMPLEX_UNIT_PX, tamTitulo)
                 val textoHora = if (evento.todoElDia) {
@@ -527,6 +534,66 @@ object ActualizadorWidgetMaiz {
                 vistas.setViewVisibility(idsFilasRecordatorios[indice], View.GONE)
             }
         }
+    }
+
+    // Toby: como mucho dos elementos graficos por fila y el nombre del equipo se
+    // tiene que leer. El calendario manda emojis en un campo aparte y ademas dentro
+    // del titulo (los colores del equipo); nos quedamos con dos y el texto va limpio.
+    private val patronEmoji = Regex(
+        "[\\x{1F000}-\\x{1FAFF}\\x{2600}-\\x{27BF}\\x{2B00}-\\x{2BFF}" +
+            "\\x{1F1E6}-\\x{1F1FF}\\x{FE0F}\\x{200D}\\x{20E3}\\x{E0020}-\\x{E007F}]+"
+    )
+
+    private fun unidadesEmoji(texto: String): List<String> {
+        if (texto.isEmpty()) return emptyList()
+        val limite = java.text.BreakIterator.getCharacterInstance()
+        limite.setText(texto)
+        val salida = mutableListOf<String>()
+        var a = limite.first()
+        var b = limite.next()
+        while (b != java.text.BreakIterator.DONE) {
+            val trozo = texto.substring(a, b)
+            if (trozo.isNotBlank() && patronEmoji.matches(trozo)) {
+                val codigo = trozo.codePointAt(0)
+                val continua = codigo == 0xFE0F || codigo == 0x200D ||
+                    codigo in 0xE0020..0xE007F || codigo in 0x1F3FB..0x1F3FF
+                if (continua && salida.isNotEmpty()) {
+                    salida[salida.size - 1] = salida.last() + trozo
+                } else {
+                    salida.add(trozo)
+                }
+            }
+            a = b
+            b = limite.next()
+        }
+        return salida
+    }
+
+    private fun quitarEmojis(texto: String): String =
+        texto.replace(patronEmoji, " ").replace(Regex("\\s+"), " ").trim()
+
+    private fun emojiInicial(texto: String): String {
+        val encontrado = patronEmoji.find(texto) ?: return ""
+        return if (encontrado.range.first == 0) encontrado.value else ""
+    }
+
+    private fun graficosDeFila(evento: EventoWidgetMaiz): String {
+        val unidades = unidadesEmoji(evento.emojis) + unidadesEmoji(emojiInicial(evento.titulo))
+        return when {
+            unidades.isEmpty() -> ""
+            unidades.size <= 2 -> unidades.joinToString("")
+            else -> unidades.first() + unidades.last()
+        }
+    }
+
+    private fun tituloLegible(titulo: String, hayGraficos: Boolean): String {
+        var texto = quitarEmojis(titulo)
+        // El calendario antepone la categoria ("Futbol · "); con los emojis delante
+        // sobra y se come el nombre del equipo.
+        if (hayGraficos) {
+            texto = texto.replace(Regex("^[^·]{1,16}·\\s*"), "")
+        }
+        return texto.trim()
     }
 
     private fun formatearFechaHoy(): String {

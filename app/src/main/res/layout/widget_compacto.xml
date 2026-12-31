@@ -54,10 +54,8 @@
 
             <TextView
                 android:id="@+id/rotulo_ahora"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:ellipsize="end"
                 android:maxLines="1"
                 android:textColor="@color/texto_destacado"
                 android:textSize="@dimen/texto_rotulo"
@@ -67,7 +65,8 @@
                 android:id="@+id/titulo_ahora"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="2"
+                android:layout_marginStart="@dimen/separacion_horizontal"
+                android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textColor="@color/texto_claro"
@@ -122,10 +121,11 @@
 
                 <TextView
                     android:id="@+id/emoji_evento_0"
-                    android:layout_width="@dimen/caja_emoji_tamano"
+                    android:layout_width="wrap_content"
                     android:layout_height="@dimen/caja_emoji_tamano"
                     android:layout_marginStart="@dimen/separacion_horizontal"
                     android:gravity="center"
+                    android:maxLines="1"
                     android:textSize="@dimen/texto_emoji_evento" />
 
                 <TextView
@@ -174,10 +174,11 @@
 
                 <TextView
                     android:id="@+id/emoji_evento_1"
-                    android:layout_width="@dimen/caja_emoji_tamano"
+                    android:layout_width="wrap_content"
                     android:layout_height="@dimen/caja_emoji_tamano"
                     android:layout_marginStart="@dimen/separacion_horizontal"
                     android:gravity="center"
+                    android:maxLines="1"
                     android:textSize="@dimen/texto_emoji_evento" />
 
                 <TextView
@@ -226,10 +227,11 @@
 
                 <TextView
                     android:id="@+id/emoji_evento_2"
-                    android:layout_width="@dimen/caja_emoji_tamano"
+                    android:layout_width="wrap_content"
                     android:layout_height="@dimen/caja_emoji_tamano"
                     android:layout_marginStart="@dimen/separacion_horizontal"
                     android:gravity="center"
+                    android:maxLines="1"
                     android:textSize="@dimen/texto_emoji_evento" />
 
                 <TextView
@@ -278,10 +280,11 @@
 
                 <TextView
                     android:id="@+id/emoji_evento_3"
-                    android:layout_width="@dimen/caja_emoji_tamano"
+                    android:layout_width="wrap_content"
                     android:layout_height="@dimen/caja_emoji_tamano"
                     android:layout_marginStart="@dimen/separacion_horizontal"
                     android:gravity="center"
+                    android:maxLines="1"
                     android:textSize="@dimen/texto_emoji_evento" />
 
                 <TextView
@@ -330,10 +333,11 @@
 
                 <TextView
                     android:id="@+id/emoji_evento_4"
-                    android:layout_width="@dimen/caja_emoji_tamano"
+                    android:layout_width="wrap_content"
                     android:layout_height="@dimen/caja_emoji_tamano"
                     android:layout_marginStart="@dimen/separacion_horizontal"
                     android:gravity="center"
+                    android:maxLines="1"
                     android:textSize="@dimen/texto_emoji_evento" />
 
                 <TextView

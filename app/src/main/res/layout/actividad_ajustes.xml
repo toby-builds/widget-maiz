@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/raiz"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:padding="@dimen/relleno_horizontal">
@@ -120,6 +121,13 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/aire_rotulo_arriba"
             android:textSize="14sp" />
+
+        <LinearLayout
+            android:id="@+id/lista_ciudades"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/aire_rotulo_arriba"
+            android:orientation="vertical" />
 
         <TextView
             android:id="@+id/texto_autodiagnostico"
