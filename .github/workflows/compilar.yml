@@ -1,0 +1,82 @@
+name: Compilar Widget Maíz
+
+# Compila la app del widget, la firma con la llave permanente del proyecto
+# (la misma de las otras apps, guardada en los secretos del repositorio)
+# y deja el APK en un release. Sin emulador: Toby abre el APK.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  compilar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Descargar la fuente
+        uses: actions/checkout@v5
+
+      - name: Preparar Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Instalar el SDK de Android
+        run: |
+          set -euo pipefail
+          SDKM=$(command -v sdkmanager || printf '%s/cmdline-tools/latest/bin/sdkmanager' "$ANDROID_HOME")
+          yes | "$SDKM" --licenses >/dev/null 2>&1 || true
+          "$SDKM" 'platform-tools' 'platforms;android-36' 'build-tools;36.0.0'
+
+      - name: Preparar la firma
+        env:
+          FIRMA_B64: ${{ secrets.SIGNING_BUNDLE_B64 }}
+          FIRMA_PASS: ${{ secrets.SIGNING_STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FIRMA_B64:-}" ]; then echo "FALLO: falta la llave de firma en los secretos"; exit 1; fi
+          mkdir -p "$RUNNER_TEMP/firma"
+          printf '%s' "$FIRMA_B64" | base64 -d > "$RUNNER_TEMP/firma/bundle.tar.gz"
+          tar xzf "$RUNNER_TEMP/firma/bundle.tar.gz" -C "$RUNNER_TEMP/firma"
+          echo "OK: llave lista ($(cat "$RUNNER_TEMP/firma/alias.txt" 2>/dev/null || echo calendario))"
+
+      - name: Compilar y firmar
+        env:
+          SIGNING_STORE_FILE: ${{ runner.temp }}/firma/llave.jks
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: calendario
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon :app:assembleRelease 2>&1 | tee build.log
+
+      - name: Comprobar el APK
+        run: |
+          set -euo pipefail
+          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
+          test -n "$APK"
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort | tail -1)
+          "$AAPT" dump badging "$APK" | head -2
+          sha256sum "$APK" | tee apk-sha256.txt
+          cp "$APK" WidgetMaiz.apk
+
+      - name: Dejar el APK en un release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="prueba-${GITHUB_RUN_NUMBER}"
+          API="https://api.github.com/repos/${GITHUB_REPOSITORY}"
+          curl -sS -X POST -H "Authorization: Bearer ${GH_TOKEN}" -H 'Accept: application/vnd.github+json' \
+            "${API}/releases" -d "{\"tag_name\":\"${TAG}\",\"name\":\"Widget Maíz ${TAG}\",\"body\":\"APK de prueba firmado.\"}" > release.json
+          UP=$(python3 -c "import json;print(json.load(open('release.json'))['upload_url'].split('{')[0])")
+          curl -sS -X POST -H "Authorization: Bearer ${GH_TOKEN}" -H 'Content-Type: application/vnd.android.package-archive' \
+            --data-binary @WidgetMaiz.apk "${UP}?name=WidgetMaiz-${TAG}.apk" > /dev/null
+          curl -sS -X POST -H "Authorization: Bearer ${GH_TOKEN}" -H 'Content-Type: text/plain' \
+            --data-binary @apk-sha256.txt "${UP}?name=SHA256SUMS.txt" > /dev/null
