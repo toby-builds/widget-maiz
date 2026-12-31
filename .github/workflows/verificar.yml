@@ -88,7 +88,7 @@ jobs:
           salida = ''
           for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
               t = m.group(1).strip().lower()
-              if t in ('skip', 'saltar', 'omitir', 'next', 'siguiente', 'comenzar', 'empezar', 'got it'):
+              if t in ('skip', 'saltar', 'omitir', 'next', 'siguiente', 'comenzar', 'empezar', 'got it', 'set as my home screen', 'establecer como pantalla de inicio', 'set as home', 'done', 'listo'):
                   x = (int(m.group(2)) + int(m.group(4))) // 2
                   y = (int(m.group(3)) + int(m.group(5))) // 2
                   salida = '%d %d' % (x, y)
