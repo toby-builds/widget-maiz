@@ -241,7 +241,20 @@ jobs:
             adb shell input keyevent 4 || true
             sleep 1
             echo "agarre: $CELDA" | tee -a evidencia/pasos.txt
-            adb shell input swipe $(echo $CELDA | cut -d' ' -f1) $(echo $CELDA | cut -d' ' -f2) $CX $((H * 32 / 100)) 2200 || true
+            SX=$(echo $CELDA | cut -d' ' -f1)
+            SY=$(echo $CELDA | cut -d' ' -f2)
+            DX=$CX
+            DY=$((H * 22 / 100))
+            echo "arrastre de $SX,$SY a $DX,$DY con motionevent" | tee -a evidencia/pasos.txt
+            adb shell input motionevent DOWN $SX $SY || true
+            sleep 1
+            for paso in 1 2 3 4 5 6; do
+              MX=$(( SX + (DX - SX) * paso / 6 ))
+              MY=$(( SY + (DY - SY) * paso / 6 ))
+              adb shell input motionevent MOVE $MX $MY || true
+              sleep 0.4
+            done
+            adb shell input motionevent UP $DX $DY || true
             sleep 5
             adb exec-out screencap -p > evidencia/15-tras-arrastrar.png
           fi
