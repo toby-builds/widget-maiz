@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fondo_claro">#FFFFFF</color>
+    <color name="fondo_oscuro">#1C1C1E</color>
+
+    <color name="texto_claro">#111114</color>
+    <color name="texto_oscuro">#F2F2F7</color>
+    <color name="gris_secundario">#8E8E93</color>
+
+    <color name="borde_casilla_claro">#C7C7CC</color>
+    <color name="borde_casilla_oscuro">#636366</color>
+
+    <color name="divisor_claro">#E5E5EA</color>
+    <color name="divisor_oscuro">#2C2C2E</color>
+
+    <color name="verde_hecho">#4CD964</color>
+
+    <color name="categoria_futbol">#C2414F</color>
+    <color name="categoria_eventos">#4CD964</color>
+    <color name="categoria_festivos">#F5D06B</color>
+    <color name="categoria_salud">#7E57C2</color>
+    <color name="categoria_personal">#4DA3FF</color>
+    <color name="categoria_finanzas">#FF7F5C</color>
+</resources>
