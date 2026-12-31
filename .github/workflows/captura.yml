@@ -77,8 +77,18 @@ jobs:
             set -euo pipefail
             mkdir -p evidencia
             adb wait-for-device
+            # esperar a que el sistema termine de arrancar: si no, el install falla en silencio
+            for i in $(seq 1 60); do
+              if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; then break; fi
+              sleep 5
+            done
+            adb shell getprop sys.boot_completed
             APK=$(find app/build/outputs/apk/debug -name '*.apk' | head -1)
-            adb install -r "$APK" | tee evidencia/instalacion.txt
+            echo "APK: $APK"
+            adb install -r "$APK" > evidencia/instalacion.txt 2>&1 || true
+            cat evidencia/instalacion.txt
+            grep -q Success evidencia/instalacion.txt
+            adb shell pm list packages | grep -c tobybuilds.widgetmaiz
             adb shell setprop persist.sys.timezone America/Caracas || true
             adb shell settings put system time_12_24 12 || true
             adb logcat -c || true
