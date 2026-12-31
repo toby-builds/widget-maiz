@@ -149,6 +149,34 @@ jobs:
           adb shell uiautomator dump /sdcard/s3.xml >/dev/null 2>&1 || true
           adb pull /sdcard/s3.xml evidencia/ui-lista.xml >/dev/null 2>&1 || true
           grep -ho 'text="[^"]*"\|content-desc="[^"]*"' evidencia/ui-lista.xml | sort -u > evidencia/textos-lista.txt || true
+          BUSCA=$(python3 - evidencia/ui-lista.xml <<'PY5'
+          import re, sys
+          try:
+              s = open(sys.argv[1], encoding='utf-8').read()
+          except Exception:
+              print('')
+              raise SystemExit
+          salida = ''
+          for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+              if 'search' in m.group(1).lower():
+                  x = (int(m.group(2)) + int(m.group(4))) // 2
+                  y = (int(m.group(3)) + int(m.group(5))) // 2
+                  salida = '%d %d' % (x, y)
+                  break
+          print(salida)
+          PY5
+          )
+          echo "campo buscar: $BUSCA" | tee -a evidencia/pasos.txt
+          if [ -n "$BUSCA" ]; then
+            adb shell input tap $BUSCA || true
+            sleep 2
+            adb shell input text "Widget" || true
+            sleep 3
+            adb exec-out screencap -p > evidencia/12b-busqueda.png
+            adb shell uiautomator dump /sdcard/sb.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/sb.xml evidencia/ui-busqueda.xml >/dev/null 2>&1 || true
+            grep -ho 'text="[^"]*"\|content-desc="[^"]*"' evidencia/ui-busqueda.xml | sort -u >> evidencia/pasos.txt || true
+          fi
           ENCONTRADO=0
           COORD=""
           for i in 1 2 3 4 5 6 7 8; do
