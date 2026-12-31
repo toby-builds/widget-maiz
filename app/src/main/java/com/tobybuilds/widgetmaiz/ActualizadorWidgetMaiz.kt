@@ -227,11 +227,9 @@ object ActualizadorWidgetMaiz {
         val disponible = (alto - fijo).coerceAtLeast(0)
 
         val ahoraLimites = System.currentTimeMillis()
-        // En la forma apilada (4x3) se listan los mismos eventos que en el mosaico:
-        // tambien los que ya terminaron hoy. En dos columnas se queda como estaba,
-        // que ahi solo entran los que no han terminado.
+        // Solo entran los eventos que no han terminado, en las dos formas.
         val eventosColumna = datos.resultadoEventos.eventos.count {
-            it.id != eventoProximo?.id && (!dosColumnas || it.fin >= ahoraLimites)
+            it.id != eventoProximo?.id && it.fin >= ahoraLimites
         }
         val recordatoriosColumna =
             datos.resultadoRecordatorios.recordatorios.filter { it.id != recordatorioProximo?.id }.size
