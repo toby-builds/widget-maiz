@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Velo para la cara del versiculo: cubre toda la foto para que el texto se lea
+     en los dos temas, porque el fondo siempre es una foto. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:startColor="#CC000000"
+        android:centerColor="#B8000000"
+        android:endColor="#E0000000"
+        android:type="linear" />
+</shape>
