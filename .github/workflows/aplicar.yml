@@ -14,30 +14,15 @@ jobs:
       - name: Aplicar el archivo
         env:
           PAQUETE: |
-            H4sIAAAAAAAAA+1d21LjOBDlma/w+nWHJDATZpcCZnZna6u2iqdhal9dii0SMbbllRRg+PptX2J8kS+yQwJD6yVF0q3LOa3uoyQK
-            JIqmUrjTgLBwKqic+uQHX6vpPfOWVDkRCak/eQj8gxFtBu3jfB4/Hn+cz4qP0E4/vJ+dHhzP3x/P5x8+zk5PD2Yns/n8+MCajRm0
-            b1tLRYRlHUgSegv+0GjX9forbeefgFzrjgrJeHhhH09mtkVDl3ssXF7Ya3Vz9Jv96fLw/JejI+sqCQ3Lo76VhsfEuuY+t1yfSCqt
-            iIqAKeYRCT1YX2nAFf2X0Xt5dmjF7W9BApr28c66YiElYvPXN/qgYtN31j8BWSZeE+voCMYtOFkw01CeAQ+CM+/CXikVnU2n0l3R
-            gMhJ9vzE5cGURN+TYM6es5MJZH+cxb6ff2Xe1OWhoiH1uHAEYY9lq3QfOLBQtbqwA6LcFewGQUOltVtRtlypNsOIeCmonz0W0BB2
-            nFjS0IGVU8G4sC8PE/PzIjIpcLq5Q9DeUkXsmkXXvI3mXjReEPf7UvB1GE/BE+SeLHw6veGhx51sNg5EguB1Vy4YdElUEmIQa4q5
-            xK+bZQhd0RuVoySo79OQOyvo4xH4avH7xqOaW+dgX9Olm4/2J1eKB80DZnQmlG7CO39GTylYceeGuqsCrabUttCbzZT4MIofB1nb
-            WLAcFkn2SC9sGnp6m6Ugd0z9uLBdmAIVGrCL1gF5iENbQpLRG8Tr/wL5RMBU3fgxQ6QSVFWX62SS2eI6MUw81A8fXBbc92xrOpQo
-            12fB8xPVMsqLoGgpmHQkdSEtEEhjRjS1rO2OSbZgfjL1JQ9phSdtjtRytYBniENgQz8/V8lYrV5xzmdhMVERJmibY1vW9ShoF5d4
-            rVvELAJKmVqXBYvGunwtKYBHXPDXJlGNezkDG/jXYqQQIe1R0sz/zIvsLtMN9feCRE6qIVSn033mdNxsqa+SlUUlC9OmqWp3+RYQ
-            XK19rtsD7Vg074VRwBQd21JY1bYxOVUNm+pIvl263TXJKkWxh2tTcdk0Q/YUQ/YaVIDOVcNcimBCRtHrfFrMD9Xc0UhSjaCYmCZ6
-            9NQYJY5B2SatM9cgy40yax8eWnZRBw8JREUWGhkwqO8wtXUQEvksxb0Z8656OagUVRflsMf/1oyKqjZoXuFPXL4iwR9YwOVOcmBR
-            1fVJ/P1EVm1QqsD4OoJNGb8vMJvMft9iEoVVSCWgZzMEY9c/fP8LiWAYJdbUNF23ngh07i+o2MIMJLmlDr0DHncUa/3rbfshYiPz
-            hGCLDqVQDg/Jwn4Lfh6u7+Ka1O7ZfhqMm2GCvWE+ydbszPom13aGR2XZ/vnD6KDWiuH43bKAWGuDsRnKLADSDpJQckjorjrCQJ+k
-            S51Awm7vo3SeToPYJYouAUHiRFRIHgKK28glNOC3bBA6xhmhgohLboGWZHhFAhL2g3WEZiz2VgnlLRY0Te4oYrzN09YQ1rTaS2Ou
-            0xilYXfJVre8K1qbHPiGSaKXcUwcG0XJkXCnO3+giBgdP88jCfKTYp2I/PPBniWKK1iNij+ZDIkYU6sADQLp1FXMz/sbst8H97Ml
-            xrIg+YtKV7Ao1Q8bJVjBqb2j/PPMk67EJ4VbfPOawRT4Eyfpju16d6b02nCx13J+RbHXimJJ7HUk5zcu9ozQQbFXM9yP2DNiDcVe
-            yRbF3i53Poo9PRN6sTekVqHYq3T0KsXeCYq9HMURYk8DYzOUb07sGaGDYq9muB+xZ8Qair2SLYq9Xe58FHt6JvRib0itQrFX6ehV
-            ir33KPZyFEeIPQ2MzVC+ObFnhA6KvZrhfsSeEWso9kq2KPZ2ufNR7OmZ0Iu9IbUKxV6lo1cp9j6g2MtRHCH2NDA2Q/nmxJ4ROij2
-            aob7EXtGrKHYK9mi2Nvlzkexp2dCL/aG1CoUe5WO9ij2tnTbMkUv/smWbr2ljYlEszh5N71FoZGSTHkvXYxP7uhkF/t6+pdvxvfr
-            QKOVPAY6khdJGyPDN3cTPSrqv7LRjP5PfDMRcODCIwqGweuJw68nGsCIdxRv6R7C7kXcVDQMk5/ovmJx5XhrsYClob50iWR+Dzyb
-            Mc3P7GlHLhPuGoqrycm9dvwf0FUvWVhcpZHkq02pQT8kFAw6sQ8nAM/tJds3f24fHkl4etf/NkvCxJbfvC+xhDexnrDcRgEb8jV3
-            LGA5BeMLGN4fKltjARtawPAWkTkhuy9geLvkCcttFLAhX93FApZTML6A4Z2IsjUWsKEFDG9GmBOy+wKG35h/wnIbBWzI1xGxgOUU
-            jC9g+D3vsjUWsKEFDL/tbU6IeQFreE33fPW582nhHwNdHu77vyhhw4YNGzZs2LBhw4YN28tv/wOrrZWNAHgAAA==
+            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
         run: |
           set -euo pipefail
           echo "$PAQUETE" | base64 -d > /tmp/fuente.tar.gz
@@ -45,5 +30,5 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git config user.name "actions"
           git add -A
-          git commit -q -m "Widget de dos columnas: contenedor y columnas a alto propio, sin repartir el espacio" || echo "sin cambios"
+          git commit -q -m "Version 1.1.9 (15)" || echo "sin cambios"
           git push
