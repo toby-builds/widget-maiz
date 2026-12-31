@@ -121,45 +121,9 @@ jobs:
           adb exec-out screencap -p > evidencia/3-fin-de-lista.png
           grep -ho 'text="[^"]*"' evidencia/ui-lista-*.xml | sort -u > evidencia/textos-lista.txt || true
           adb logcat -d -v threadtime > evidencia/logcat-lista.txt || true
-          BUSCA=$(python3 - evidencia/ui-lista-0.xml <<'PY5'
-          import re, sys
-          try:
-              s = open(sys.argv[1], encoding='utf-8').read()
-          except Exception:
-              print('')
-              raise SystemExit
-          salida = ''
-          for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
-              if m.group(1).strip().lower() == 'search':
-                  x = (int(m.group(2)) + int(m.group(4))) // 2
-                  y = (int(m.group(3)) + int(m.group(5))) // 2
-                  salida = '%d %d' % (x, y)
-                  break
-          print(salida)
-          PY5
-          )
-          echo "campo buscar en: $BUSCA" | tee evidencia/busqueda.txt
-          if [ -n "$BUSCA" ]; then
-            adb shell input tap $BUSCA || true
-            sleep 2
-            adb shell input text "Clock" || true
-            sleep 4
-            adb exec-out screencap -p > evidencia/3b-control-clock.png
-            adb shell uiautomator dump /sdcard/c1.xml >/dev/null 2>&1 || true
-            adb pull /sdcard/c1.xml evidencia/ui-control-clock.xml >/dev/null 2>&1 || true
-            grep -ho 'text="[^"]*"' evidencia/ui-control-clock.xml | sort -u > evidencia/textos-control.txt || true
-            for j in $(seq 1 12); do adb shell input keyevent 67 || true; done
-            sleep 2
-            adb shell input text "Widget" || true
-            sleep 4
-            adb exec-out screencap -p > evidencia/3c-busqueda-widget.png
-            adb shell uiautomator dump /sdcard/c2.xml >/dev/null 2>&1 || true
-            adb pull /sdcard/c2.xml evidencia/ui-busqueda-widget.xml >/dev/null 2>&1 || true
-            grep -ho 'text="[^"]*"' evidencia/ui-busqueda-widget.xml | sort -u >> evidencia/textos-control.txt || true
-          fi
           ENCONTRADO=0
           COORD=""
-          for f in evidencia/ui-busqueda-widget.xml evidencia/ui-lista-8.xml evidencia/ui-lista-7.xml evidencia/ui-lista-6.xml evidencia/ui-lista-5.xml evidencia/ui-lista-4.xml evidencia/ui-lista-3.xml evidencia/ui-lista-2.xml evidencia/ui-lista-1.xml evidencia/ui-lista-0.xml; do
+          for f in evidencia/ui-lista-0.xml evidencia/ui-lista-1.xml evidencia/ui-lista-2.xml evidencia/ui-lista-3.xml evidencia/ui-lista-4.xml evidencia/ui-lista-5.xml evidencia/ui-lista-6.xml evidencia/ui-lista-7.xml evidencia/ui-lista-8.xml; do
             if [ -f "$f" ]; then
               C=$(python3 - "$f" <<'PY2'
           import re, sys
@@ -182,7 +146,8 @@ jobs:
               if [ -n "$C" ]; then
                 COORD=$C
                 ENCONTRADO=1
-                echo "encontrado en $C en $f" | tee -a evidencia/busqueda.txt
+                echo "fila del widget en $C segun $f" | tee evidencia/arrastre.txt
+                adb shell input swipe $CX $((H * 60 / 100)) $CX $((H * 60 / 100)) 1 || true
                 adb exec-out screencap -p > evidencia/4-selector-con-maiz.png
                 break
               fi
@@ -201,28 +166,30 @@ jobs:
           except Exception:
               print('')
               raise SystemExit
-          mejor = None
-          for m in re.finditer(r'<node[^>]*>', s):
-              n = m.group(0)
-              b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n)
-              if not b:
-                  continue
-              x1, y1, x2, y2 = (int(b.group(i)) for i in range(1, 5))
-              area = (x2 - x1) * (y2 - y1)
-              if area < 45000:
-                  continue
-              if mejor is None or area > mejor[0]:
-                  mejor = (area, (x1 + x2) // 2, (y1 + y2) // 2)
-          print('%d %d' % (mejor[1], mejor[2]) if mejor else '')
+          salida = ''
+          for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+              t = m.group(1).strip()
+              if re.match(r'^[0-9]+ *x *[0-9]+$', t):
+                  x = (int(m.group(2)) + int(m.group(4))) // 2
+                  y = int(m.group(3)) - 110
+                  if y < 60:
+                      y = 60
+                  salida = '%d %d' % (x, y)
+                  break
+          print(salida)
           PY6
             )
-            echo "celda del widget en: $CELDA" | tee -a evidencia/busqueda.txt
+            echo "celda del widget (punto de agarre) en: $CELDA" | tee -a evidencia/arrastre.txt
             if [ -n "$CELDA" ]; then
-              adb shell input swipe $(echo $CELDA | cut -d' ' -f1) $(echo $CELDA | cut -d' ' -f2) $CX $((H * 30 / 100)) 2000 || true
+              adb shell input swipe $(echo $CELDA | cut -d' ' -f1) $(echo $CELDA | cut -d' ' -f2) $CX $((H * 32 / 100)) 2200 || true
               sleep 5
             fi
             adb exec-out screencap -p > evidencia/5-tras-arrastrar.png
             adb logcat -d -v threadtime > evidencia/logcat-agregar.txt || true
+            adb shell dumpsys appwidget > evidencia/appwidgets-tras-arrastrar.txt || true
+            grep -o 'widgets.size=[0-9]*' evidencia/appwidgets-tras-arrastrar.txt | head -3 | tee -a evidencia/arrastre.txt
+          else
+            echo "no encontre la fila Widget Maiz en la lista" | tee evidencia/arrastre.txt
           fi
           adb shell input keyevent 3 || true
           sleep 6
