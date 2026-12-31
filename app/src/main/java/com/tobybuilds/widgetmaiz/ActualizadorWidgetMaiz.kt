@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.util.Log
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
@@ -15,6 +16,13 @@ import java.util.Date
 import java.util.Locale
 
 object ActualizadorWidgetMaiz {
+
+    private const val ETIQUETA = "WidgetMaiz"
+
+    private fun vistasDeRespaldo(contexto: Context): RemoteViews {
+        val vistas = RemoteViews(contexto.packageName, R.layout.widget_minimo)
+        return vistas
+    }
 
     private val idsFilasEventos = intArrayOf(
         R.id.fila_evento_0,
@@ -116,7 +124,12 @@ object ActualizadorWidgetMaiz {
         val preferencias = PreferenciasWidgetMaiz(contexto)
 
         ids.forEach { _ ->
-            val vistas = construirVistas(contexto, datos, preferencias)
+            val vistas = try {
+                construirVistas(contexto, datos, preferencias)
+            } catch (t: Throwable) {
+                Log.e(ETIQUETA, "No se pudo construir el widget; uso la vista de respaldo", t)
+                vistasDeRespaldo(contexto)
+            }
             gestor.updateAppWidget(ids, vistas)
         }
 
