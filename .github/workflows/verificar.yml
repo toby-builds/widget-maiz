@@ -60,9 +60,11 @@ jobs:
                         org.fossify.calendar.permission.WRITE_WIDGET; do
             adb shell pm grant "$P" "$permiso" || true
           done
+          adb logcat -c || true
           adb shell am start -W -n "$P/.ActividadAjustes" | tee evidencia/arranque.txt
           sleep 5
           adb exec-out screencap -p > evidencia/1-ajustes.png
+          adb logcat -d -v threadtime | grep -i 'WidgetMaiz' > evidencia/log-ajustes.txt || true
           adb shell input keyevent 3 || true
           sleep 2
           adb shell cmd package set-home-activity $S || true
@@ -125,12 +127,15 @@ jobs:
               print('')
               raise SystemExit
           salida = ''
-          for m in re.finditer(r'(?:text|content-desc)="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
-              t = m.group(1).strip().lower()
-              if 'widget' in t:
-                  x = (int(m.group(2)) + int(m.group(4))) // 2
-                  y = (int(m.group(3)) + int(m.group(5))) // 2
-                  salida = '%d %d' % (x, y)
+          for exacto in ('widgets', 'widget'):
+              for m in re.finditer(r'(?:text|content-desc)="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+                  t = m.group(1).strip().lower()
+                  if t == exacto:
+                      x = (int(m.group(2)) + int(m.group(4))) // 2
+                      y = (int(m.group(3)) + int(m.group(5))) // 2
+                      salida = '%d %d' % (x, y)
+                      break
+              if salida:
                   break
           print(salida)
           PY7
