@@ -75,6 +75,35 @@ jobs:
           adb shell cmd package set-home-activity $S/.MainActivity || true
           adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME || true
           sleep 6
+          for k in 1 2 3 4 5 6; do
+            adb shell uiautomator dump /sdcard/s0.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/s0.xml evidencia/ui-onboarding.xml >/dev/null 2>&1 || true
+            SALTA=$(python3 - evidencia/ui-onboarding.xml <<'PY8'
+          import re, sys
+          try:
+              s = open(sys.argv[1], encoding='utf-8').read()
+          except Exception:
+              print('')
+              raise SystemExit
+          salida = ''
+          for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+              t = m.group(1).strip().lower()
+              if t in ('skip', 'saltar', 'omitir', 'next', 'siguiente', 'comenzar', 'empezar', 'got it'):
+                  x = (int(m.group(2)) + int(m.group(4))) // 2
+                  y = (int(m.group(3)) + int(m.group(5))) // 2
+                  salida = '%d %d' % (x, y)
+                  break
+          print(salida)
+          PY8
+            )
+            if [ -n "$SALTA" ]; then
+              echo "onboarding: toco $SALTA" | tee -a evidencia/pasos.txt
+              adb shell input tap $SALTA || true
+              sleep 3
+            else
+              break
+            fi
+          done
           adb exec-out screencap -p > evidencia/10-inicio-supernova.png
           adb shell uiautomator dump /sdcard/s1.xml >/dev/null 2>&1 || true
           adb pull /sdcard/s1.xml evidencia/ui-inicio-supernova.xml >/dev/null 2>&1 || true
@@ -192,7 +221,7 @@ jobs:
           sleep 6
           adb exec-out screencap -p > evidencia/16-inicio-con-widget.png
           adb shell dumpsys appwidget > evidencia/appwidgets.txt || true
-          grep -o 'widgets.size=[0-9]*' evidencia/appwidgets.txt | head -3 | tee -a evidencia/pasos.txt
+          (grep -o 'widgets.size=[0-9]*' evidencia/appwidgets.txt | head -3 | tee -a evidencia/pasos.txt) || true
           adb logcat -d -v threadtime > evidencia/logcat-final.txt || true
           CI
           cat prueba.sh
