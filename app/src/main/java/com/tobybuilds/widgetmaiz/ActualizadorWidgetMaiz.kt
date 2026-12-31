@@ -212,9 +212,12 @@ object ActualizadorWidgetMaiz {
         val disponible = (alto - fijo).coerceAtLeast(0)
 
         val ahoraLimites = System.currentTimeMillis()
-        val eventosColumna = datos.resultadoEventos.eventos
-            .filter { it.fin >= ahoraLimites && it.id != eventoProximo?.id }
-            .size
+        // En la forma apilada (4x3) se listan los mismos eventos que en el mosaico:
+        // tambien los que ya terminaron hoy. En dos columnas se queda como estaba,
+        // que ahi solo entran los que no han terminado.
+        val eventosColumna = datos.resultadoEventos.eventos.count {
+            it.id != eventoProximo?.id && (!dosColumnas || it.fin >= ahoraLimites)
+        }
         val recordatoriosColumna =
             datos.resultadoRecordatorios.recordatorios.filter { it.id != recordatorioProximo?.id }.size
 
@@ -239,15 +242,24 @@ object ActualizadorWidgetMaiz {
         // Si una de las dos columnas no tiene nada, la otra usa todo el alto.
         // (Antes solo pasaba con los recordatorios, y con cero eventos la regla de
         // columnas parejas dejaba tambien los recordatorios en cero: el widget salia vacio.)
+        // En la forma apilada no hay dos columnas que igualar: se llena el alto que hay,
+        // primero los eventos y despues los recordatorios, con los topes de siempre.
+        val eventosApilado = minOf(eventosColumna, topeEventos, filasQueCaben, MAXIMO_EVENTOS)
+        val recordatoriosApilado =
+            minOf(recordatoriosColumna, topeRecordatorios, (filasQueCaben - eventosApilado).coerceAtLeast(0))
+
         val eventos = when {
-            recordatoriosColumna == 0 -> minOf(eventosColumna, topeEventos, filasQueCaben, MAXIMO_EVENTOS)
-            eventosColumna == 0 -> 0
-            else -> parejas
+            dosColumnas && recordatoriosColumna == 0 ->
+                minOf(eventosColumna, topeEventos, filasQueCaben, MAXIMO_EVENTOS)
+            dosColumnas && eventosColumna == 0 -> 0
+            dosColumnas -> parejas
+            else -> eventosApilado
         }
         val recordatorios = when {
-            eventosColumna == 0 -> minOf(recordatoriosColumna, topeRecordatorios, filasQueCaben)
-            recordatoriosColumna == 0 -> 0
-            else -> parejas
+            dosColumnas && eventosColumna == 0 -> minOf(recordatoriosColumna, topeRecordatorios, filasQueCaben)
+            dosColumnas && recordatoriosColumna == 0 -> 0
+            dosColumnas -> parejas
+            else -> recordatoriosApilado
         }
 
         val filas = eventos + recordatorios
