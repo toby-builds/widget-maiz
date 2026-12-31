@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="org.fossify.calendar.permission.READ_WIDGET" />
+    <uses-permission android:name="org.fossify.calendar.permission.WRITE_WIDGET" />
+    <uses-permission android:name="com.tobybuilds.recordatorio.permission.READ_TASKS" />
+    <uses-permission android:name="com.tobybuilds.recordatorio.permission.WRITE_TASKS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <queries>
+        <package android:name="com.calendario.propio.clon.debug" />
+        <package android:name="com.tobybuilds.recordatorio" />
+        <provider android:authorities="org.fossify.calendar.widget" />
+        <provider android:authorities="com.tobybuilds.recordatorio.api" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:icon="@drawable/icono_panel"
+        android:label="@string/app_nombre"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.DeviceDefault.DayNight">
+
+        <activity
+            android:name=".ActividadAjustes"
+            android:exported="true"
+            android:label="@string/titulo_ajustes">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".ProveedorWidgetMaiz"
+            android:exported="true"
+            android:label="@string/app_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.tobybuilds.widgetmaiz.DATOS" />
+                <action android:name="com.tobybuilds.widgetmaiz.ACCION_TERMINAR_EVENTO" />
+                <action android:name="com.tobybuilds.widgetmaiz.ACCION_TERMINAR_RECORDATORIO" />
+                <action android:name="com.tobybuilds.widgetmaiz.ALARMA_CAMBIO" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/info_widget_panel" />
+        </receiver>
+
+    </application>
+
+</manifest>
