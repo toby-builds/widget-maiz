@@ -20,6 +20,9 @@ object ActualizadorWidgetMaiz {
 
     private const val ETIQUETA = "WidgetMaiz"
 
+    // Regla de Toby: si hay tres o mas recordatorios, siempre se ven al menos tres.
+    private const val MINIMO_RECORDATORIOS = 3
+
     private data class FilasWidget(
         val eventos: Int,
         val recordatorios: Int,
@@ -51,11 +54,19 @@ object ActualizadorWidgetMaiz {
             2 * dp(contexto, R.dimen.aire_raya)
         val disponible = (alto - fijo).coerceAtLeast(0)
 
-        val recordatorios = if (altoFilaRecordatorio > 0) {
-            minOf(recordatoriosDisponibles, disponible * 45 / 100 / altoFilaRecordatorio)
+        // Los recordatorios mandan: nunca menos de MINIMO_RECORDATORIOS si hay tantos
+        // y caben en el alto disponible. Los partidos se recortan antes que ellos.
+        val cabenRecordatorios = if (altoFilaRecordatorio > 0) {
+            disponible / altoFilaRecordatorio
         } else {
             0
         }
+        val deseado = if (altoFilaRecordatorio > 0) {
+            maxOf(MINIMO_RECORDATORIOS, disponible * 45 / 100 / altoFilaRecordatorio)
+        } else {
+            0
+        }
+        val recordatorios = minOf(recordatoriosDisponibles, deseado, cabenRecordatorios)
         val usadoPorRecordatorios = recordatorios * altoFilaRecordatorio
         val eventos = if (altoFilaEvento > 0) {
             minOf(eventosDisponibles, (disponible - usadoPorRecordatorios).coerceAtLeast(0) / altoFilaEvento)
