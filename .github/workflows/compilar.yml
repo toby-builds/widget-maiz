@@ -52,6 +52,12 @@ jobs:
           echo "alias de la llave: $ALIAS"
           echo "SIGNING_KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
 
+      - name: Preparar la Biblia
+        run: |
+          set -euo pipefail
+          python3 herramientas/preparar_biblia.py
+          ls -l app/src/main/assets
+
       - name: Compilar y firmar
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

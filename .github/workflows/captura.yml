@@ -35,6 +35,12 @@ jobs:
           yes | "$SDKM" --licenses >/dev/null 2>&1 || true
           "$SDKM" 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0'
 
+      - name: Preparar la Biblia
+        run: |
+          set -euo pipefail
+          python3 herramientas/preparar_biblia.py
+          ls -l app/src/main/assets
+
       - name: Compilar la version de prueba
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
