@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="ancho_referencia_widget">328dp</dimen>
+    <dimen name="esquinas_fondo">16dp</dimen>
+    <dimen name="relleno_horizontal">12dp</dimen>
+    <dimen name="relleno_vertical">10dp</dimen>
+
+    <dimen name="texto_fecha">13sp</dimen>
+    <dimen name="alto_linea_fecha">20dp</dimen>
+
+    <dimen name="texto_rotulo">10sp</dimen>
+    <dimen name="alto_rotulo">14dp</dimen>
+    <dimen name="aire_rotulo_arriba">8dp</dimen>
+
+    <dimen name="alto_fila_evento">30dp</dimen>
+    <dimen name="barra_color_ancho">4dp</dimen>
+    <dimen name="barra_color_alto">20dp</dimen>
+    <dimen name="esquinas_barra_color">2dp</dimen>
+    <dimen name="caja_emoji_tamano">15dp</dimen>
+    <dimen name="texto_emoji_evento">11sp</dimen>
+    <dimen name="texto_titulo">13sp</dimen>
+    <dimen name="alto_titulo_evento">16dp</dimen>
+    <dimen name="texto_hora">11sp</dimen>
+    <dimen name="zona_tactil_terminar">24dp</dimen>
+    <dimen name="icono_terminar_tamano">20dp</dimen>
+
+    <dimen name="raya_separadora_alto">1dp</dimen>
+    <dimen name="aire_raya">8dp</dimen>
+
+    <dimen name="alto_fila_recordatorio">28dp</dimen>
+    <dimen name="casilla_circular_tamano">18dp</dimen>
+    <dimen name="borde_casilla_ancho">1.5dp</dimen>
+
+    <dimen name="texto_vacio">12sp</dimen>
+    <dimen name="separacion_horizontal">8dp</dimen>
+</resources>
