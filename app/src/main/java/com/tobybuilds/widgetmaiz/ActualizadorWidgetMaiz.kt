@@ -12,6 +12,7 @@ import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -35,7 +36,21 @@ object ActualizadorWidgetMaiz {
         val bandaEsEvento: Boolean,
         val bandaEsRecordatorio: Boolean,
         val dosColumnas: Boolean,
-        val breve: Boolean = false
+        val breve: Boolean = false,
+        val semana: Boolean = false
+    )
+
+    private val idsSemLetra = intArrayOf(
+        R.id.sem_letra_0, R.id.sem_letra_1, R.id.sem_letra_2, R.id.sem_letra_3,
+        R.id.sem_letra_4, R.id.sem_letra_5, R.id.sem_letra_6
+    )
+    private val idsSemNumero = intArrayOf(
+        R.id.sem_numero_0, R.id.sem_numero_1, R.id.sem_numero_2, R.id.sem_numero_3,
+        R.id.sem_numero_4, R.id.sem_numero_5, R.id.sem_numero_6
+    )
+    private val idsSemPunto = intArrayOf(
+        R.id.sem_punto_0, R.id.sem_punto_1, R.id.sem_punto_2, R.id.sem_punto_3,
+        R.id.sem_punto_4, R.id.sem_punto_5, R.id.sem_punto_6
     )
 
     private val idsFilasEventos = intArrayOf(
@@ -264,13 +279,18 @@ object ActualizadorWidgetMaiz {
 
         val filas = eventos + recordatorios
         val altoFila = if (filas > 0) (disponible.toFloat() / filas) else 0f
+        // La tira de la semana solo entra en la forma apilada y solo si, despues de
+        // las filas, sigue habiendo sitio para ella.
+        val altoTira = dp(contexto, R.dimen.alto_tira_semana)
+        val semana = !dosColumnas && (disponible - filas * filaMedia) >= altoTira
         return FilasWidget(
             eventos,
             recordatorios,
             altoFila,
             usarBanda && eventoProximo != null,
             usarBanda && recordatorioProximo != null,
-            dosColumnas
+            dosColumnas,
+            semana = semana
         )
     }
 
@@ -374,7 +394,62 @@ object ActualizadorWidgetMaiz {
             colorSecundario, tamTitulo, tamHora, tamVacio, esOscuro
         )
 
+        // La tira de la semana solo existe en la forma apilada del 4x3.
+        if (!limites.dosColumnas) {
+            if (limites.semana) {
+                pintarTiraSemana(contexto, vistas, datos, colorTexto, colorSecundario)
+            } else {
+                vistas.setViewVisibility(R.id.tira_semana, View.GONE)
+            }
+        }
+
         return vistas
+    }
+
+    // La tira de la semana del 4x3: letras, numeros, hoy en pastilla y un punto en
+    // los dias con evento. Abajo, cuantos partidos y cuantos recordatorios hay.
+    private fun pintarTiraSemana(
+        contexto: Context,
+        vistas: RemoteViews,
+        datos: DatosWidgetMaiz,
+        colorTexto: Int,
+        colorSecundario: Int
+    ) {
+        vistas.setViewVisibility(R.id.tira_semana, View.VISIBLE)
+        val hoy = Calendar.getInstance()
+        val inicio = (hoy.clone() as Calendar).apply {
+            firstDayOfWeek = Calendar.MONDAY
+            set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+        }
+        val letras = listOf("L", "M", "X", "J", "V", "S", "D")
+        val eventos = datos.resultadoEventos.eventos
+        val colorNumeroHoy = ContextCompat.getColor(contexto, R.color.texto_oscuro)
+        for (indice in 0..6) {
+            val dia = (inicio.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, indice) }
+            val inicioDia = dia.timeInMillis
+            val finDia = inicioDia + 24L * 60L * 60L * 1000L
+            val esHoy = dia.get(Calendar.DAY_OF_YEAR) == hoy.get(Calendar.DAY_OF_YEAR) &&
+                dia.get(Calendar.YEAR) == hoy.get(Calendar.YEAR)
+            val hay = eventos.any { it.inicio in inicioDia until finDia }
+            vistas.setTextViewText(idsSemLetra[indice], letras[indice])
+            vistas.setTextColor(idsSemLetra[indice], colorSecundario)
+            vistas.setTextViewText(idsSemNumero[indice], dia.get(Calendar.DAY_OF_MONTH).toString())
+            vistas.setTextColor(idsSemNumero[indice], if (esHoy) colorNumeroHoy else colorTexto)
+            if (esHoy) {
+                vistas.setInt(idsSemNumero[indice], "setBackgroundResource", R.drawable.hoy_dia)
+            } else {
+                vistas.setInt(idsSemNumero[indice], "setBackgroundColor", 0)
+            }
+            vistas.setViewVisibility(idsSemPunto[indice], if (hay) View.VISIBLE else View.INVISIBLE)
+        }
+        vistas.setTextViewText(
+            R.id.tira_resumen,
+            eventos.size.toString() + " partidos · " + datos.resultadoRecordatorios.recordatorios.size + " recordatorios"
+        )
+        vistas.setTextColor(R.id.tira_resumen, colorSecundario)
     }
 
     private fun pintarBreve(

@@ -21,6 +21,7 @@
     <dimen name="aire_rotulo_arriba">4dp</dimen>
 
     <dimen name="alto_fila_evento">24dp</dimen>
+    <dimen name="alto_tira_semana">40dp</dimen>
     <dimen name="barra_color_ancho">4dp</dimen>
     <dimen name="barra_color_alto">17dp</dimen>
     <dimen name="esquinas_barra_color">2dp</dimen>

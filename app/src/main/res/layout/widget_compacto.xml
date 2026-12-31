@@ -534,5 +534,239 @@
                     android:textColor="@color/gris_secundario"
                     android:textSize="@dimen/texto_hora" />
             </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tira_semana"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/aire_rotulo_arriba"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+            <LinearLayout
+                android:id="@+id/sem_celda_0"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/sem_letra_0"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/gris_secundario"
+                    android:textSize="@dimen/mosaico_texto_chico" />
+
+                <TextView
+                    android:id="@+id/sem_numero_0"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/texto_claro"
+                    android:textSize="@dimen/mosaico_texto_fila"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/sem_punto_0"
+                    android:layout_width="4dp"
+                    android:layout_height="4dp"
+                    android:layout_marginTop="1dp"
+                    android:background="@drawable/punto_dia" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/sem_celda_1"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/sem_letra_1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/gris_secundario"
+                    android:textSize="@dimen/mosaico_texto_chico" />
+
+                <TextView
+                    android:id="@+id/sem_numero_1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/texto_claro"
+                    android:textSize="@dimen/mosaico_texto_fila"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/sem_punto_1"
+                    android:layout_width="4dp"
+                    android:layout_height="4dp"
+                    android:layout_marginTop="1dp"
+                    android:background="@drawable/punto_dia" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/sem_celda_2"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/sem_letra_2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/gris_secundario"
+                    android:textSize="@dimen/mosaico_texto_chico" />
+
+                <TextView
+                    android:id="@+id/sem_numero_2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/texto_claro"
+                    android:textSize="@dimen/mosaico_texto_fila"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/sem_punto_2"
+                    android:layout_width="4dp"
+                    android:layout_height="4dp"
+                    android:layout_marginTop="1dp"
+                    android:background="@drawable/punto_dia" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/sem_celda_3"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/sem_letra_3"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/gris_secundario"
+                    android:textSize="@dimen/mosaico_texto_chico" />
+
+                <TextView
+                    android:id="@+id/sem_numero_3"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/texto_claro"
+                    android:textSize="@dimen/mosaico_texto_fila"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/sem_punto_3"
+                    android:layout_width="4dp"
+                    android:layout_height="4dp"
+                    android:layout_marginTop="1dp"
+                    android:background="@drawable/punto_dia" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/sem_celda_4"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/sem_letra_4"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/gris_secundario"
+                    android:textSize="@dimen/mosaico_texto_chico" />
+
+                <TextView
+                    android:id="@+id/sem_numero_4"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/texto_claro"
+                    android:textSize="@dimen/mosaico_texto_fila"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/sem_punto_4"
+                    android:layout_width="4dp"
+                    android:layout_height="4dp"
+                    android:layout_marginTop="1dp"
+                    android:background="@drawable/punto_dia" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/sem_celda_5"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/sem_letra_5"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/gris_secundario"
+                    android:textSize="@dimen/mosaico_texto_chico" />
+
+                <TextView
+                    android:id="@+id/sem_numero_5"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/texto_claro"
+                    android:textSize="@dimen/mosaico_texto_fila"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/sem_punto_5"
+                    android:layout_width="4dp"
+                    android:layout_height="4dp"
+                    android:layout_marginTop="1dp"
+                    android:background="@drawable/punto_dia" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/sem_celda_6"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/sem_letra_6"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/gris_secundario"
+                    android:textSize="@dimen/mosaico_texto_chico" />
+
+                <TextView
+                    android:id="@+id/sem_numero_6"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/texto_claro"
+                    android:textSize="@dimen/mosaico_texto_fila"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/sem_punto_6"
+                    android:layout_width="4dp"
+                    android:layout_height="4dp"
+                    android:layout_marginTop="1dp"
+                    android:background="@drawable/punto_dia" />
+            </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tira_resumen"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:maxLines="1"
+                android:textColor="@color/gris_secundario"
+                android:textSize="@dimen/mosaico_texto_chico" />
+        </LinearLayout>
     </LinearLayout>
 </FrameLayout>
