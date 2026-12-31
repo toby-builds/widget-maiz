@@ -14,21 +14,55 @@ jobs:
       - name: Aplicar el archivo
         env:
           PAQUETE: |
-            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
+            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
         run: |
           set -euo pipefail
           echo "$PAQUETE" | base64 -d > /tmp/fuente.tar.gz
           tar -xzf /tmp/fuente.tar.gz -C .
+          rm -f app/src/main/java/com/tobybuilds/widgetmaiz/WidgetGira.kt
+          rm -f app/src/main/java/com/tobybuilds/widgetmaiz/ProveedorWidgetGira.kt
+          rm -f app/src/main/java/com/tobybuilds/widgetmaiz/ActualizadorGira.kt
+          rm -f app/src/main/java/com/tobybuilds/widgetmaiz/ActividadAjustesGira.kt
+          rm -f app/src/main/res/layout/widget_gira_agenda.xml
+          rm -f app/src/main/res/layout/widget_gira_foto.xml
+          rm -f app/src/main/res/layout/widget_gira_versiculo.xml
+          rm -f app/src/main/res/layout/widget_gira_partido.xml
+          rm -f app/src/main/res/drawable/velo_gira_versiculo.xml
+          rm -f app/src/main/res/xml/info_widget_gira.xml
           git config user.email "actions@users.noreply.github.com"
           git config user.name "actions"
           git add -A
-          git commit -q -m "Version 1.1.9 (15)" || echo "sin cambios"
+          git commit -q -m "Widget 1.1.10: saco el widget que gira del APK (solo va el arreglo de las columnas)" || echo "sin cambios"
           git push
