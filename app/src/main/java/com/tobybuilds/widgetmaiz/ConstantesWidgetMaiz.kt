@@ -7,6 +7,10 @@ object ConstantesWidgetMaiz {
     const val URI_EVENTOS = "content://org.fossify.calendar.widget/v1/eventos"
     const val URI_LLAMADA_CALENDARIO = "content://org.fossify.calendar.widget"
 
+    // La app de Notas de él: se busca la variante que tenga instalada.
+    const val PAQUETE_NOTAS = "com.toby.notas"
+    const val PAQUETE_NOTAS_PRUEBA = "com.toby.notas.prueba"
+
     const val PAQUETE_RECORDATORIO = "com.tobybuilds.recordatorio"
     const val URI_RECORDATORIOS = "content://com.tobybuilds.recordatorio.api/v0/tasks"
 

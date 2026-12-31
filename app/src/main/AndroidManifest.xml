@@ -7,17 +7,14 @@
     <uses-permission android:name="com.tobybuilds.recordatorio.permission.WRITE_TASKS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Para las fotos del album del widget que gira. -->
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32" />
 
     <queries>
         <package android:name="com.calendario.propio.clon.debug" />
         <package android:name="com.tobybuilds.recordatorio" />
         <provider android:authorities="org.fossify.calendar.widget" />
         <provider android:authorities="com.tobybuilds.recordatorio.api" />
+        <package android:name="com.toby.notas" />
+        <package android:name="com.toby.notas.prueba" />
         <!-- Para poder mandar el versiculo a YouVersion y, si no esta, al navegador. -->
         <package android:name="com.sirma.mobile.bible.android" />
         <intent>
@@ -32,11 +29,6 @@
         android:label="@string/app_nombre"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.DeviceDefault.DayNight">
-
-        <activity
-            android:name=".ActividadAjustesGira"
-            android:exported="true"
-            android:label="@string/nombre_widget_gira" />
 
         <activity
             android:name=".ActividadAjustes"
@@ -82,25 +74,6 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/info_widget_mosaico" />
-        </receiver>
-
-        <receiver
-            android:name=".ProveedorWidgetGira"
-            android:exported="true"
-            android:label="@string/nombre_widget_gira">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.tobybuilds.widgetmaiz.GIRA_SIGUIENTE" />
-                <action android:name="com.tobybuilds.widgetmaiz.GIRA_ALARMA" />
-                <action android:name="com.tobybuilds.widgetmaiz.DATOS" />
-                <action android:name="android.intent.action.USER_PRESENT" />
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.TIME_SET" />
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/info_widget_gira" />
         </receiver>
 
     </application>

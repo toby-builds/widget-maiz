@@ -172,18 +172,17 @@
                     android:background="@drawable/fondo_boton_claro"
                     android:gravity="center"
                     android:orientation="vertical">
-                    <TextView
+                    <ImageView
                         android:id="@+id/boton_nuevo_icono"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="+"
-                        android:textColor="@color/texto_oscuro"
-                        android:textSize="@dimen/mosaico_icono_boton" />
+                        android:layout_width="@dimen/mosaico_icono_app"
+                        android:layout_height="@dimen/mosaico_icono_app"
+                        android:contentDescription="@string/abrir_notas"
+                        android:src="@drawable/icono_notas" />
                     <TextView
                         android:id="@+id/boton_nuevo_texto"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Nuevo"
+                        android:text="Nota"
                         android:textColor="@color/texto_oscuro"
                         android:textSize="@dimen/mosaico_texto_boton" />
                 </LinearLayout>

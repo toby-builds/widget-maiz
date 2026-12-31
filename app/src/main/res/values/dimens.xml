@@ -60,6 +60,7 @@
     <dimen name="mosaico_alto_fila">18dp</dimen>
     <dimen name="mosaico_texto_boton">8.5sp</dimen>
     <dimen name="mosaico_icono_boton">13sp</dimen>
+    <dimen name="mosaico_icono_app">13dp</dimen>
     <dimen name="mosaico_alto_boton">32dp</dimen>
     <dimen name="mosaico_alto_versiculo">66dp</dimen>
     <dimen name="mosaico_texto_versiculo">10sp</dimen>

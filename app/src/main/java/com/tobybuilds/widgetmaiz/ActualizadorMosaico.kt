@@ -252,11 +252,12 @@ object ActualizadorMosaico {
             vistas.setViewVisibility(R.id.acciones_segunda_fila, View.VISIBLE)
         }
         vistas.setOnClickPendingIntent(R.id.boton_hecho, intentHecho(contexto, evento, recordatorio))
-        vistas.setOnClickPendingIntent(R.id.boton_nuevo, intentAbrirRecordatorio(contexto, 1))
+        // El boton de Notas abre su app de Notas (la variante que tenga instalada).
+        intentAbrirNotas(contexto)?.let { vistas.setOnClickPendingIntent(R.id.boton_nuevo, it) }
         vistas.setOnClickPendingIntent(R.id.boton_dia, intentAbrirCalendario(contexto, 2))
         vistas.setOnClickPendingIntent(R.id.boton_oracion, intentAbrirRecordatorio(contexto, 3))
         listOf(
-            R.id.boton_hecho_icono, R.id.boton_hecho_texto, R.id.boton_nuevo_icono,
+            R.id.boton_hecho_icono, R.id.boton_hecho_texto,
             R.id.boton_nuevo_texto, R.id.boton_dia_icono, R.id.boton_dia_texto,
             R.id.boton_oracion_icono, R.id.boton_oracion_texto
         ).forEach { vistas.setTextColor(it, colorTexto) }
@@ -497,6 +498,30 @@ object ActualizadorMosaico {
         }
         return PendingIntent.getBroadcast(
             contexto, 700, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    // Abre la app de Notas. Se busca la variante instalada: la normal o la de prueba.
+    private fun intentAbrirNotas(contexto: Context): PendingIntent? {
+        val paquete = listOf(
+            ConstantesWidgetMaiz.PAQUETE_NOTAS,
+            ConstantesWidgetMaiz.PAQUETE_NOTAS_PRUEBA
+        ).firstOrNull { nombre ->
+            try {
+                contexto.packageManager.getLaunchIntentForPackage(nombre) != null
+            } catch (_: Throwable) {
+                false
+            }
+        } ?: return null
+        val intent = try {
+            contexto.packageManager.getLaunchIntentForPackage(paquete)
+        } catch (_: Throwable) {
+            null
+        } ?: return null
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return PendingIntent.getActivity(
+            contexto, 705, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
     }
