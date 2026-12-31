@@ -123,7 +123,7 @@ jobs:
           if [ -n "$BUSCA" ]; then
             adb shell input tap $BUSCA || true
             sleep 2
-            adb shell input text "Maiz" || true
+            adb shell input text "Widget" || true
             sleep 3
           fi
           adb exec-out screencap -p > evidencia/3b-busqueda.png
@@ -182,7 +182,7 @@ jobs:
                   continue
               x1, y1, x2, y2 = (int(b.group(i)) for i in range(1, 5))
               area = (x2 - x1) * (y2 - y1)
-              if area < 20000:
+              if area < 45000:
                   continue
               if 'AppWidget' in c.group(1) or 'FrameLayout' in c.group(1) or 'ViewGroup' in c.group(1):
                   if mejor is None or area > mejor[0]:
