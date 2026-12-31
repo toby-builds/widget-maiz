@@ -25,12 +25,16 @@ object ActualizadorWidgetMaiz {
     private const val MINIMO_RECORDATORIOS = 3
     private const val MAXIMO_EVENTOS = 5
 
+    // Por debajo de este ancho, una sola columna.
+    private const val ANCHO_MINIMO_DOS_COLUMNAS = 420
+
     data class FilasWidget(
         val eventos: Int,
         val recordatorios: Int,
         val altoFila: Float,
         val bandaEsEvento: Boolean,
-        val bandaEsRecordatorio: Boolean
+        val bandaEsRecordatorio: Boolean,
+        val dosColumnas: Boolean
     )
 
     private val idsFilasEventos = intArrayOf(
@@ -134,23 +138,38 @@ object ActualizadorWidgetMaiz {
         val altoMin = opciones.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 180)
         val altoMax = opciones.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, altoMin)
         val alto = if (altoMax > altoMin) altoMax else altoMin
+        val ancho = opciones.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
+
+        // A poco ancho, una sola columna: los nombres caben completos.
+        val dosColumnas = ancho >= ANCHO_MINIMO_DOS_COLUMNAS
 
         val (eventoProximo, recordatorioProximo) = proximo(
             datos.resultadoEventos.eventos,
             datos.resultadoRecordatorios.recordatorios,
             System.currentTimeMillis()
         )
-        val hayBanda = eventoProximo != null || recordatorioProximo != null
+        val hayProximo = eventoProximo != null || recordatorioProximo != null
 
         val altoFilaEvento = dp(contexto, R.dimen.alto_fila_evento)
         val altoFilaRecordatorio = dp(contexto, R.dimen.alto_fila_recordatorio)
-        var fijo = 2 * dp(contexto, R.dimen.margen_exterior) +
+
+        var base = 2 * dp(contexto, R.dimen.margen_exterior) +
             2 * dp(contexto, R.dimen.relleno_vertical) +
-            dp(contexto, R.dimen.alto_linea_fecha) +
-            dp(contexto, R.dimen.aire_rotulo_arriba) +
-            dp(contexto, R.dimen.alto_rotulo)
-        if (clima.isNotEmpty()) fijo += dp(contexto, R.dimen.alto_clima)
-        if (hayBanda) fijo += dp(contexto, R.dimen.alto_banda) + dp(contexto, R.dimen.aire_banda)
+            dp(contexto, R.dimen.alto_linea_fecha)
+        if (clima.isNotEmpty()) base += dp(contexto, R.dimen.alto_clima)
+        // En dos columnas los rotulos van uno al lado del otro; en una, uno sobre otro.
+        base += if (dosColumnas) {
+            dp(contexto, R.dimen.aire_rotulo_arriba) + dp(contexto, R.dimen.alto_rotulo)
+        } else {
+            2 * (dp(contexto, R.dimen.aire_rotulo_arriba) + dp(contexto, R.dimen.alto_rotulo))
+        }
+
+        val altoBanda = dp(contexto, R.dimen.alto_banda) + dp(contexto, R.dimen.aire_banda)
+        val filaMedia = minOf(altoFilaEvento, altoFilaRecordatorio).coerceAtLeast(1)
+        // La banda solo entra si con ella siguen cabiendo al menos seis filas:
+        // si se come el alto, estorba mas que ayuda.
+        val usarBanda = hayProximo && (alto - base - altoBanda) / filaMedia >= 6
+        val fijo = base + if (usarBanda) altoBanda else 0
         val disponible = (alto - fijo).coerceAtLeast(0)
 
         val eventosColumna = datos.resultadoEventos.eventos.filter { it.id != eventoProximo?.id }.size
@@ -161,7 +180,6 @@ object ActualizadorWidgetMaiz {
         val topeRecordatorios = ConstantesWidgetMaiz.MAX_FILAS_RECORDATORIOS -
             if (recordatorioProximo != null) 1 else 0
 
-        val filaMedia = minOf(altoFilaEvento, altoFilaRecordatorio).coerceAtLeast(1)
         val filasQueCaben = disponible / filaMedia
 
         var eventos = minOf(eventosColumna, topeEventos, filasQueCaben)
@@ -198,8 +216,9 @@ object ActualizadorWidgetMaiz {
             eventos,
             recordatorios,
             altoFila,
-            eventoProximo != null,
-            recordatorioProximo != null
+            usarBanda && eventoProximo != null,
+            usarBanda && recordatorioProximo != null,
+            dosColumnas
         )
     }
 
@@ -216,7 +235,8 @@ object ActualizadorWidgetMaiz {
         limites: FilasWidget,
         clima: String
     ): RemoteViews {
-        val vistas = RemoteViews(contexto.packageName, R.layout.widget_panel)
+        val layout = if (limites.dosColumnas) R.layout.widget_panel else R.layout.widget_compacto
+        val vistas = RemoteViews(contexto.packageName, layout)
 
         val esOscuro = when (preferencias.tema) {
             ConstantesWidgetMaiz.TEMA_CLARO -> false
@@ -274,7 +294,11 @@ object ActualizadorWidgetMaiz {
         vistas.setTextColor(R.id.rotulo_recordatorios, colorSecundario)
         vistas.setTextViewTextSize(R.id.rotulo_recordatorios, TypedValue.COMPLEX_UNIT_PX, tamRotulo)
 
-        pintarBanda(contexto, vistas, datos, colorTexto, tamRotulo, tamTitulo, tamHora)
+        if (limites.bandaEsEvento || limites.bandaEsRecordatorio) {
+            pintarBanda(contexto, vistas, datos, colorTexto, tamRotulo, tamTitulo, tamHora)
+        } else {
+            vistas.setViewVisibility(R.id.banda_ahora, View.GONE)
+        }
         poblarEventos(
             contexto, vistas, datos.resultadoEventos, limites, colorTexto,
             colorSecundario, tamTitulo, tamHora, tamVacio, esOscuro
