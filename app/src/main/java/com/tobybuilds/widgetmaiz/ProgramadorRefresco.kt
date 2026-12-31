@@ -13,8 +13,7 @@ import java.util.concurrent.TimeUnit
 object ProgramadorRefresco {
 
     fun programarTrabajoPeriodico(contexto: Context) {
-        val peticion = PeriodicWor
-kRequestBuilder<TrabajadorRefrescoWidgetMaiz>(15, TimeUnit.MINUTES)
+        val peticion = PeriodicWorkRequestBuilder<TrabajadorRefrescoWidgetMaiz>(15, TimeUnit.MINUTES)
             .build()
         WorkManager.getInstance(contexto).enqueueUniquePeriodicWork(
             ConstantesWidgetMaiz.NOMBRE_TRABAJO_PERIODICO,
