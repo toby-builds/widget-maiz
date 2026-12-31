@@ -29,4 +29,15 @@
     <string name="seccion_tamano">Tamaño del texto</string>
     <string name="tamano_normal">Normal</string>
     <string name="tamano_grande">Grande</string>
+    <string name="ahora_sigue">AHORA SIGUE</string>
+    <string name="en_minutos">EN %1$s MIN</string>
+    <string name="en_horas_minutos">EN %1$d H %2$d MIN</string>
+    <string name="ahora_mismo">AHORA</string>
+    <string name="seccion_clima">Clima</string>
+    <string name="pista_ciudad">Ciudad del clima</string>
+    <string name="boton_guardar_ciudad">Guardar ciudad</string>
+    <string name="ciudad_guardada">Ciudad guardada: %1$s</string>
+    <string name="ciudad_no_encontrada">No encontre esa ciudad. Revisa el nombre.</string>
+    <string name="ciudad_sin_internet">Sin internet: no pude comprobar la ciudad.</string>
+    <string name="clima_sin_datos">Sin datos del clima todavia.</string>
 </resources>

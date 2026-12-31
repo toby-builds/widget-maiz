@@ -10,6 +10,11 @@ class TrabajadorRefrescoWidgetMaiz(
 ) : Worker(contexto, parametros) {
 
     override fun doWork(): Result {
+        try {
+            ClienteClima.actualizarSiToca(applicationContext)
+        } catch (t: Throwable) {
+            android.util.Log.e("WidgetMaiz", "Fallo el clima en el trabajador", t)
+        }
         ActualizadorWidgetMaiz.actualizarTodos(applicationContext)
         return Result.success()
     }

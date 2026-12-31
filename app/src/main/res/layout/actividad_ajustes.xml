@@ -91,6 +91,37 @@
         </RadioGroup>
 
         <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/seccion_clima"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/campo_ciudad"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/aire_rotulo_arriba"
+            android:hint="@string/pista_ciudad"
+            android:inputType="textCapWords"
+            android:maxLines="1" />
+
+        <Button
+            android:id="@+id/boton_guardar_ciudad"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/aire_rotulo_arriba"
+            android:text="@string/boton_guardar_ciudad" />
+
+        <TextView
+            android:id="@+id/texto_estado_clima"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/aire_rotulo_arriba"
+            android:textSize="14sp" />
+
+        <TextView
             android:id="@+id/texto_autodiagnostico"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

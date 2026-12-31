@@ -3,6 +3,13 @@
     <dimen name="ancho_referencia_widget">328dp</dimen>
     <dimen name="esquinas_fondo">16dp</dimen>
     <dimen name="margen_exterior">8dp</dimen>
+    <dimen name="alto_clima">14dp</dimen>
+    <dimen name="texto_clima">11sp</dimen>
+    <dimen name="alto_banda">34dp</dimen>
+    <dimen name="aire_banda">4dp</dimen>
+    <dimen name="ancho_separador">1dp</dimen>
+    <dimen name="aire_columna">8dp</dimen>
+
     <dimen name="relleno_horizontal">12dp</dimen>
     <dimen name="relleno_vertical">8dp</dimen>
 

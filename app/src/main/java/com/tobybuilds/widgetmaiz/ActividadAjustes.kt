@@ -8,6 +8,7 @@ import android.util.Log
 import android.widget.FrameLayout
 import android.widget.RemoteViews
 import android.widget.Button
+import android.widget.EditText
 import android.widget.RadioGroup
 import android.widget.TextView
 import androidx.core.app.ActivityCompat
@@ -67,6 +68,7 @@ class ActividadAjustes : Activity() {
 
         actualizarTextoPermisos()
         probarInflado()
+        prepararCiudad()
     }
 
     override fun onResume() {
@@ -82,6 +84,47 @@ class ActividadAjustes : Activity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         actualizarTextoPermisos()
         notificarCambioDatos()
+    }
+
+    private fun prepararCiudad() {
+        val campo = findViewById<EditText>(R.id.campo_ciudad)
+        val estado = findViewById<TextView>(R.id.texto_estado_clima)
+        campo.setText(preferencias.climaCiudad)
+        estado.text = preferencias.climaTexto.ifEmpty {
+            getString(R.string.clima_sin_datos)
+        }
+
+        findViewById<Button>(R.id.boton_guardar_ciudad).setOnClickListener {
+            val nombre = campo.text.toString().trim()
+            if (nombre.isEmpty()) {
+                estado.text = getString(R.string.ciudad_no_encontrada)
+                return@setOnClickListener
+            }
+            estado.text = getString(R.string.ciudad_sin_internet)
+            Thread {
+                val ciudad = ClienteClima.geocodificar(nombre)
+                runOnUiThread {
+                    if (ciudad == null) {
+                        estado.text = getString(R.string.ciudad_no_encontrada)
+                    } else {
+                        preferencias.climaCiudad = ciudad.nombre
+                        preferencias.climaLatitud = ciudad.latitud
+                        preferencias.climaLongitud = ciudad.longitud
+                        preferencias.climaActualizado = 0L
+                        estado.text = getString(R.string.ciudad_guardada, ciudad.nombre)
+                        Thread {
+                            ClienteClima.actualizarSiToca(this, forzar = true)
+                            runOnUiThread {
+                                if (preferencias.climaTexto.isNotEmpty()) {
+                                    estado.text = preferencias.climaTexto
+                                }
+                                notificarCambioDatos()
+                            }
+                        }.start()
+                    }
+                }
+            }.start()
+        }
     }
 
     private fun probarInflado() {

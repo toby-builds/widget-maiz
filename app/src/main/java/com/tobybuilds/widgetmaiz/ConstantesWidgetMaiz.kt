@@ -23,8 +23,19 @@ object ConstantesWidgetMaiz {
     const val EXTRA_ID = "id"
     const val EXTRA_INICIO = "inicio"
 
-    const val MAX_FILAS_EVENTOS = 6
-    const val MAX_FILAS_RECORDATORIOS = 6
+    // Ciudad de fabrica: Santa Rita, estado Zulia, Venezuela.
+    const val CIUDAD_POR_DEFECTO = "Santa Rita, Zulia"
+    const val LATITUD_POR_DEFECTO = 10.53642
+    const val LONGITUD_POR_DEFECTO = -71.51104
+
+    const val CLAVE_CIUDAD = "clima_ciudad"
+    const val CLAVE_LATITUD = "clima_latitud"
+    const val CLAVE_LONGITUD = "clima_longitud"
+    const val CLAVE_CLIMA_TEXTO = "clima_texto"
+    const val CLAVE_CLIMA_ACTUALIZADO = "clima_actualizado"
+
+    const val MAX_FILAS_EVENTOS = 5
+    const val MAX_FILAS_RECORDATORIOS = 4
     const val LIMITE_CONSULTA_EVENTOS = 12
     const val LIMITE_CONSULTA_RECORDATORIOS = 20
 

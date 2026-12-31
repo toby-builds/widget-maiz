@@ -21,4 +21,11 @@
     <color name="categoria_salud">#7E57C2</color>
     <color name="categoria_personal">#4DA3FF</color>
     <color name="categoria_finanzas">#FF7F5C</color>
+    <color name="fondo_destacado_claro">#FFF1E6</color>
+    <color name="fondo_destacado_oscuro">#3A2A1C</color>
+    <color name="texto_destacado">#C2410C</color>
+    <color name="categoria_futbol">#7F1D3A</color>
+    <color name="categoria_pagos">#E8836B</color>
+    <color name="categoria_personal">#3B82F6</color>
+    <color name="categoria_salud">#8B5CF6</color>
 </resources>
