@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_nombre">Widget Maíz</string>
+    <string name="descripcion_widget">Próximos eventos y recordatorios en un widget fijo (jueves, 31 de diciembre).</string>
+    <string name="titulo_ajustes">Permisos y ajustes</string>
+
+    <string name="rotulo_proximos">PRÓXIMOS</string>
+    <string name="rotulo_recordatorios">RECORDATORIOS</string>
+    <string name="sin_eventos">Sin eventos próximos</string>
+    <string name="sin_recordatorios">Sin recordatorios</string>
+    <string name="falta_permiso_calendario">Falta el permiso de Calendario</string>
+    <string name="falta_permiso_recordatorios">Falta el permiso de Recordatorio</string>
+    <string name="todo_el_dia">Todo el día</string>
+    <string name="terminar_evento">Terminar evento</string>
+    <string name="terminar_recordatorio">Terminar recordatorio</string>
+
+    <string name="seccion_permisos">Permisos</string>
+    <string name="boton_conceder_permisos">Solicitar permisos</string>
+    <string name="estado_concedido">Concedido</string>
+    <string name="estado_falta">Falta</string>
+    <string name="resumen_permisos">Leer Calendario: %1$s\nEscribir Calendario: %2$s\nLeer Recordatorio: %3$s\nEscribir Recordatorio: %4$s</string>
+
+    <string name="seccion_tema">Tema del widget</string>
+    <string name="tema_automatico">Automático</string>
+    <string name="tema_claro">Claro</string>
+    <string name="tema_oscuro">Oscuro</string>
+
+    <string name="seccion_tamano">Tamaño del texto</string>
+    <string name="tamano_normal">Normal</string>
+    <string name="tamano_grande"
+>Grande</string>
+</resources>
