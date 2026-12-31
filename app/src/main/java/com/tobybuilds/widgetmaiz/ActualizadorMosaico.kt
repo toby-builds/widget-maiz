@@ -287,7 +287,7 @@ object ActualizadorMosaico {
         if (!forma.grande) {
             vistas.setViewVisibility(R.id.modulo_semana, View.GONE)
             vistas.setViewVisibility(R.id.modulo_partidos, View.GONE)
-            pintarVersiculo(contexto, vistas, colorTexto, colorAmbar)
+            pintarVersiculo(contexto, vistas, colorAmbar)
             return vistas
         }
 
@@ -299,7 +299,7 @@ object ActualizadorMosaico {
             vistas.setViewVisibility(R.id.fila_partidos, View.VISIBLE)
             pintarPartidos(contexto, vistas, datos, colorTexto, colorGris, filasPartidos(forma.alto))
         }
-        pintarVersiculo(contexto, vistas, colorTexto, colorAmbar)
+        pintarVersiculo(contexto, vistas, colorAmbar)
         return vistas
     }
 
@@ -340,6 +340,16 @@ object ActualizadorMosaico {
             set(Calendar.SECOND, 0)
         }
         val letras = listOf("L", "M", "X", "J", "V", "S", "D")
+        // Hoy siempre lleva la pastilla oscura, asi que su numero va siempre claro.
+        val colorNumeroHoy = ContextCompat.getColor(contexto, R.color.texto_oscuro)
+        val colorNumeroOtro = ContextCompat.getColor(
+            contexto,
+            if (esOscuro) R.color.texto_oscuro else R.color.texto_claro
+        )
+        val colorLetras = ContextCompat.getColor(
+            contexto,
+            if (esOscuro) R.color.gris_secundario else R.color.gris_letras_claro
+        )
         val eventos = datos.resultadoEventos.eventos
         for (indice in 0..6) {
             val dia = (inicio.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, indice) }
@@ -349,9 +359,9 @@ object ActualizadorMosaico {
                 dia.get(Calendar.YEAR) == hoy.get(Calendar.YEAR)
             val hay = eventos.any { it.inicio in inicioDia until finDia }
             vistas.setTextViewText(idsDiaLetra[indice], letras[indice])
-            vistas.setTextColor(idsDiaLetra[indice], colorGris)
+            vistas.setTextColor(idsDiaLetra[indice], colorLetras)
             vistas.setTextViewText(idsDiaNumero[indice], dia.get(Calendar.DAY_OF_MONTH).toString())
-            vistas.setTextColor(idsDiaNumero[indice], if (esHoy) colorTexto else colorGris)
+            vistas.setTextColor(idsDiaNumero[indice], if (esHoy) colorNumeroHoy else colorNumeroOtro)
             vistas.setViewVisibility(idsDiaPunto[indice], if (hay) View.VISIBLE else View.INVISIBLE)
             if (esHoy) {
                 vistas.setInt(idsDiaCelda[indice], "setBackgroundResource", R.drawable.hoy_dia)
@@ -405,7 +415,6 @@ object ActualizadorMosaico {
     private fun pintarVersiculo(
         contexto: Context,
         vistas: RemoteViews,
-        colorTexto: Int,
         colorAmbar: Int
     ) {
         val versiculo = VersiculosMaiz.delDia(contexto)
@@ -420,7 +429,12 @@ object ActualizadorMosaico {
         )
         vistas.setTextColor(R.id.rotulo_versiculo, colorAmbar)
         vistas.setTextViewText(R.id.texto_versiculo, "«" + versiculo.texto + "»")
-        vistas.setTextColor(R.id.texto_versiculo, colorTexto)
+        // El fondo del versiculo es siempre la foto con el velo, en los dos temas:
+        // el texto va siempre en claro para que se lea.
+        vistas.setTextColor(
+            R.id.texto_versiculo,
+            ContextCompat.getColor(contexto, R.color.texto_oscuro)
+        )
     }
 
     private fun intentHecho(

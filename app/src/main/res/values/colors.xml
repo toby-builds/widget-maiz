@@ -30,4 +30,5 @@
     <color name="boton_oscuro">#2C2E33</color>
     <color name="boton_claro">#E5E5EA</color>
     <color name="ambar">#E0A34A</color>
+    <color name="gris_letras_claro">#5A5A5E</color>
 </resources>
