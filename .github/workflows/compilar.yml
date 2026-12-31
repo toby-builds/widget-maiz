@@ -37,14 +37,13 @@ jobs:
       - name: Preparar la firma
         env:
           FIRMA_B64: ${{ secrets.SIGNING_BUNDLE_B64 }}
-          FIRMA_PASS: ${{ secrets.SIGNING_STORE_PASSWORD }}
         run: |
           set -euo pipefail
           if [ -z "${FIRMA_B64:-}" ]; then echo "FALLO: falta la llave de firma en los secretos"; exit 1; fi
           mkdir -p "$RUNNER_TEMP/firma"
-          printf '%s' "$FIRMA_B64" | base64 -d > "$RUNNER_TEMP/firma/bundle.tar.gz"
-          tar xzf "$RUNNER_TEMP/firma/bundle.tar.gz" -C "$RUNNER_TEMP/firma"
-          echo "OK: llave lista ($(cat "$RUNNER_TEMP/firma/alias.txt" 2>/dev/null || echo calendario))"
+          printf '%s' "$FIRMA_B64" | base64 -d > "$RUNNER_TEMP/firma/llave.jks"
+          test -s "$RUNNER_TEMP/firma/llave.jks"
+          echo "OK: llave decodificada ($(stat -c %s "$RUNNER_TEMP/firma/llave.jks") bytes)"
 
       - name: Compilar y firmar
         env:
