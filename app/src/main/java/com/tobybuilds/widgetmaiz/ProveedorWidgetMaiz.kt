@@ -37,6 +37,16 @@ class ProveedorWidgetMaiz : AppWidgetProvider() {
         }
     }
 
+    override fun onAppWidgetOptionsChanged(
+        contexto: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        nuevasOpciones: android.os.Bundle
+    ) {
+        super.onAppWidgetOptionsChanged(contexto, appWidgetManager, appWidgetId, nuevasOpciones)
+        refrescarSeguro(contexto.applicationContext)
+    }
+
     override fun onReceive(contexto: Context, intent: Intent) {
         super.onReceive(contexto, intent)
 
