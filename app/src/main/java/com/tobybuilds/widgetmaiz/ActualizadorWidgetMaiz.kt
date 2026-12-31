@@ -50,35 +50,33 @@ object ActualizadorWidgetMaiz {
 
         val altoFilaEvento = dp(contexto, R.dimen.alto_fila_evento)
         val altoFilaRecordatorio = dp(contexto, R.dimen.alto_fila_recordatorio)
-        val fijo = 2 * dp(contexto, R.dimen.relleno_vertical) +
+        val fijo = 2 * dp(contexto, R.dimen.margen_exterior) +
+            2 * dp(contexto, R.dimen.relleno_vertical) +
             dp(contexto, R.dimen.alto_linea_fecha) +
             2 * (dp(contexto, R.dimen.aire_rotulo_arriba) + dp(contexto, R.dimen.alto_rotulo)) +
             dp(contexto, R.dimen.raya_separadora_alto) +
             2 * dp(contexto, R.dimen.aire_raya)
         val disponible = (alto - fijo).coerceAtLeast(0)
 
-        // Los recordatorios mandan: nunca menos de MINIMO_RECORDATORIOS si hay tantos
-        // y caben en el alto disponible. Los partidos se recortan antes que ellos.
-        val cabenRecordatorios = if (altoFilaRecordatorio > 0) {
-            disponible / altoFilaRecordatorio
-        } else {
-            0
+        // Reparto: primero los partidos (hasta MAXIMO_EVENTOS), despues los recordatorios.
+        // Si asi no entran MINIMO_RECORDATORIOS y quitando partidos si entran, se quitan.
+        val filaMedia = minOf(altoFilaEvento, altoFilaRecordatorio).coerceAtLeast(1)
+        val filasQueCaben = disponible / filaMedia
+        var eventos = minOf(eventosDisponibles, MAXIMO_EVENTOS, filasQueCaben)
+        var recordatorios = minOf(recordatoriosDisponibles, filasQueCaben - eventos)
+        if (recordatorios < MINIMO_RECORDATORIOS && recordatoriosDisponibles >= MINIMO_RECORDATORIOS) {
+            val eventosMenos = (filasQueCaben - MINIMO_RECORDATORIOS).coerceAtLeast(0)
+            if (eventosMenos < eventos && eventosMenos >= 3) {
+                eventos = eventosMenos
+                recordatorios = minOf(recordatoriosDisponibles, filasQueCaben - eventos)
+            }
         }
-        val deseado = if (altoFilaRecordatorio > 0) {
-            maxOf(MINIMO_RECORDATORIOS, disponible * 45 / 100 / altoFilaRecordatorio)
-        } else {
-            0
-        }
-        val recordatorios = minOf(recordatoriosDisponibles, deseado, cabenRecordatorios)
-        val usadoPorRecordatorios = recordatorios * altoFilaRecordatorio
-        val eventos = if (altoFilaEvento > 0) {
-            minOf(
-                eventosDisponibles,
-                MAXIMO_EVENTOS,
-                (disponible - usadoPorRecordatorios).coerceAtLeast(0) / altoFilaEvento
-            )
-        } else {
-            0
+        if (recordatorios < 0) recordatorios = 0
+        // Si hay recordatorios y el espacio no dio para ninguno, se sacrifica un partido
+        // para que al menos uno se vea: la seccion nunca desaparece.
+        if (recordatorios == 0 && recordatoriosDisponibles > 0 && eventos > 1) {
+            eventos -= 1
+            recordatorios = 1
         }
 
         val filas = eventos + recordatorios
@@ -256,7 +254,11 @@ object ActualizadorWidgetMaiz {
         val tamHora = contexto.resources.getDimension(R.dimen.texto_hora) * factor
         val tamVacio = contexto.resources.getDimension(R.dimen.texto_vacio) * factor
 
-        vistas.setInt(R.id.contenedor_raiz, "setBackgroundColor", colorFondo)
+        vistas.setInt(
+            R.id.tarjeta,
+            "setBackgroundResource",
+            if (esOscuro) R.drawable.fondo_tarjeta_oscuro else R.drawable.fondo_tarjeta_claro
+        )
         vistas.setTextViewText(R.id.texto_fecha, formatearFechaHoy())
         vistas.setTextColor(R.id.texto_fecha, colorTexto)
         vistas.setTextViewTextSize(R.id.texto_fecha, TypedValue.COMPLEX_UNIT_PX, tamFecha)
