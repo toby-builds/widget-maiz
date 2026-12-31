@@ -1,13 +1,17 @@
 name: Verificar el widget en el emulador
 
-# Instala el APK del último release, REINICIA el emulador (para que el lanzador
-# reconstruya su lista de widgets), abre la hoja de widgets del lanzador, deja
-# la lista completa, prueba el buscador con un control ("Clock") y con el
-# nuestro ("Widget"), y si aparece lo arrastra a la pantalla de inicio.
-# Todo con capturas y logcat reales en la rama evidencia.
+# Instala el APK del último release y el lanzador Supernova (Super Launcher) en
+# la versión que se indique, pone Supernova como lanzador predeterminado y
+# prueba ahi: lista de widgets, poner el widget y ver si infla. Deja capturas,
+# dumps de UI y logcat en la rama evidencia.
 
 on:
   workflow_dispatch:
+    inputs:
+      supernova:
+        description: "Version de Supernova a instalar (por ejemplo 0.3.2 o 0.4.0)"
+        required: true
+        default: "0.3.2"
 
 permissions:
   contents: write
@@ -19,16 +23,20 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Traer el APK del último release
+      - name: Traer el APK del último release y Supernova
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SUPERNOVA: ${{ inputs.supernova }}
         run: |
           set -euo pipefail
           API="https://api.github.com/repos/${GITHUB_REPOSITORY}"
           URL=$(curl -sS -H "Authorization: Bearer ${GH_TOKEN}" "${API}/releases?per_page=1" | python3 -c "import json,sys; r=json.load(sys.stdin)[0]; print([a['browser_download_url'] for a in r['assets'] if a['name'].endswith('.apk')][0])")
           echo "APK: $URL"
           curl -sSL -o WidgetMaiz.apk "$URL"
-          ls -la WidgetMaiz.apk
+          SUP="https://github.com/tanujnotes/Supernova/releases/download/v${SUPERNOVA}/Supernova-v${SUPERNOVA}.apk"
+          echo "Supernova: $SUP"
+          curl -sSL -o Supernova.apk "$SUP"
+          ls -la WidgetMaiz.apk Supernova.apk
 
       - name: KVM
         run: |
@@ -43,9 +51,13 @@ jobs:
           cat > prueba.sh <<'CI'
           set -euo pipefail
           P=com.tobybuilds.widgetmaiz
+          S=com.supernova.launcher
           mkdir -p evidencia
           adb wait-for-device
-          adb install -r WidgetMaiz.apk | tee evidencia/instalacion.txt
+          adb install -r WidgetMaiz.apk | tee evidencia/instalacion-widget.txt
+          adb install -r Supernova.apk | tee evidencia/instalacion-supernova.txt
+          adb shell dumpsys package $S | grep -m2 'versionName\|versionCode' | tee evidencia/version-supernova.txt || true
+          adb shell pm list packages | grep -i 'supernova\|widgetmaiz' | tee -a evidencia/version-supernova.txt || true
           adb shell setprop persist.sys.timezone America/Caracas || true
           adb shell settings put system time_12_24 12 || true
           for permiso in com.tobybuilds.recordatorio.permission.READ_TASKS \
@@ -54,37 +66,33 @@ jobs:
                         org.fossify.calendar.permission.WRITE_WIDGET; do
             adb shell pm grant "$P" "$permiso" || true
           done
-          adb shell pm list packages | grep -i widgetmaiz | tee evidencia/paquete.txt || true
           adb shell am start -W -n "$P/.ActividadAjustes" | tee evidencia/arranque.txt
-          sleep 6
+          sleep 5
           adb exec-out screencap -p > evidencia/1-app-abre.png
           adb shell input keyevent 3 || true
-          sleep 3
-          echo "reinicio el emulador para que el lanzador reconstruya la lista de widgets" | tee evidencia/reinicio.txt
-          adb reboot || true
-          sleep 15
-          adb wait-for-device
-          for i in $(seq 1 60); do
-            B=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
-            if [ "$B" = "1" ]; then break; fi
-            sleep 3
-          done
-          sleep 25
-          adb shell input keyevent 3 || true
-          sleep 5
+          sleep 2
+          adb shell cmd package set-home-activity $S || true
+          adb shell cmd package set-home-activity $S/.MainActivity || true
+          adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME || true
+          sleep 6
+          adb exec-out screencap -p > evidencia/10-inicio-supernova.png
+          adb shell uiautomator dump /sdcard/s1.xml >/dev/null 2>&1 || true
+          adb pull /sdcard/s1.xml evidencia/ui-inicio-supernova.xml >/dev/null 2>&1 || true
+          grep -ho 'text="[^"]*"\|content-desc="[^"]*"' evidencia/ui-inicio-supernova.xml | sort -u | tee evidencia/textos-inicio-supernova.txt || true
           SIZE=$(adb shell wm size | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1 \2/p' | tail -1)
           W=$(echo "$SIZE" | cut -d' ' -f1)
           H=$(echo "$SIZE" | cut -d' ' -f2)
           echo "pantalla ${W}x${H}" | tee evidencia/pantalla.txt
           CX=$((W / 2))
-          Y_ARRIBA=$((H * 35 / 100))
-          Y_ABAJO=$((H * 80 / 100))
           adb logcat -c || true
           adb shell input swipe $CX $((H * 55 / 100)) $CX $((H * 55 / 100)) 900 || true
           sleep 3
-          adb shell uiautomator dump /sdcard/m1.xml >/dev/null 2>&1 || true
-          adb pull /sdcard/m1.xml evidencia/ui-menu.xml >/dev/null 2>&1 || true
-          MENU=$(python3 - evidencia/ui-menu.xml <<'PY4'
+          adb exec-out screencap -p > evidencia/11-menu-supernova.png
+          adb shell uiautomator dump /sdcard/s2.xml >/dev/null 2>&1 || true
+          adb pull /sdcard/s2.xml evidencia/ui-menu-supernova.xml >/dev/null 2>&1 || true
+          grep -ho 'text="[^"]*"\|content-desc="[^"]*"' evidencia/ui-menu-supernova.xml | sort -u | tee evidencia/textos-menu-supernova.txt || true
+          adb logcat -d -v threadtime > evidencia/logcat-inicio-supernova.txt || true
+          OPC=$(python3 - evidencia/ui-menu-supernova.xml <<'PY7'
           import re, sys
           try:
               s = open(sys.argv[1], encoding='utf-8').read()
@@ -92,40 +100,31 @@ jobs:
               print('')
               raise SystemExit
           salida = ''
-          for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+          for m in re.finditer(r'(?:text|content-desc)="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
               t = m.group(1).strip().lower()
-              if t in ('widgets', 'widget', 'widgets y', 'accesos directos'):
+              if 'widget' in t or 'widg' in t or 'ajuste' in t or 'setting' in t:
                   x = (int(m.group(2)) + int(m.group(4))) // 2
                   y = (int(m.group(3)) + int(m.group(5))) // 2
                   salida = '%d %d' % (x, y)
                   break
           print(salida)
-          PY4
+          PY7
           )
-          if [ -n "$MENU" ]; then
-            adb shell input tap $MENU || true
-            sleep 5
-          else
-            echo "no vi Widgets en el menu" | tee -a evidencia/pantalla.txt
+          echo "opcion de widgets en: $OPC" | tee evidencia/pasos.txt
+          if [ -n "$OPC" ]; then
+            adb shell input tap $OPC || true
+            sleep 4
           fi
-          adb exec-out screencap -p > evidencia/3-hoja-widgets.png
-          adb logcat -d -v threadtime > evidencia/logcat-hoja.txt || true
-          adb shell uiautomator dump /sdcard/l0.xml >/dev/null 2>&1 || true
-          adb pull /sdcard/l0.xml evidencia/ui-lista-0.xml >/dev/null 2>&1 || true
-          for i in 1 2 3 4 5 6 7 8; do
-            adb shell input swipe $CX $Y_ABAJO $CX $Y_ARRIBA 400 || true
-            sleep 1
-            adb shell uiautomator dump /sdcard/l$i.xml >/dev/null 2>&1 || true
-            adb pull /sdcard/l$i.xml "evidencia/ui-lista-$i.xml" >/dev/null 2>&1 || true
-          done
-          adb exec-out screencap -p > evidencia/3-fin-de-lista.png
-          grep -ho 'text="[^"]*"' evidencia/ui-lista-*.xml | sort -u > evidencia/textos-lista.txt || true
-          adb logcat -d -v threadtime > evidencia/logcat-lista.txt || true
+          adb exec-out screencap -p > evidencia/12-tras-tocar.png
+          adb shell uiautomator dump /sdcard/s3.xml >/dev/null 2>&1 || true
+          adb pull /sdcard/s3.xml evidencia/ui-tras-tocar.xml >/dev/null 2>&1 || true
+          grep -ho 'text="[^"]*"\|content-desc="[^"]*"' evidencia/ui-tras-tocar.xml | sort -u | tee -a evidencia/pasos.txt || true
           ENCONTRADO=0
           COORD=""
-          for f in evidencia/ui-lista-0.xml evidencia/ui-lista-1.xml evidencia/ui-lista-2.xml evidencia/ui-lista-3.xml evidencia/ui-lista-4.xml evidencia/ui-lista-5.xml evidencia/ui-lista-6.xml evidencia/ui-lista-7.xml evidencia/ui-lista-8.xml; do
-            if [ -f "$f" ]; then
-              C=$(python3 - "$f" <<'PY2'
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            adb shell uiautomator dump /sdcard/w$i.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/w$i.xml "evidencia/ui-widgets-$i.xml" >/dev/null 2>&1 || true
+            C=$(python3 - "evidencia/ui-widgets-$i.xml" <<'PY2'
           import re, sys
           try:
               s = open(sys.argv[1], encoding='utf-8').read()
@@ -133,7 +132,7 @@ jobs:
               print('')
               raise SystemExit
           salida = ''
-          for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+          for m in re.finditer(r'(?:text|content-desc)="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
               t = m.group(1)
               if 'aíz' in t or 'aiz' in t.lower():
                   x = (int(m.group(2)) + int(m.group(4))) // 2
@@ -142,62 +141,59 @@ jobs:
                   break
           print(salida)
           PY2
-              )
-              if [ -n "$C" ]; then
-                COORD=$C
-                ENCONTRADO=1
-                echo "fila del widget en $C segun $f" | tee evidencia/arrastre.txt
-                adb shell input swipe $CX $((H * 60 / 100)) $CX $((H * 60 / 100)) 1 || true
-                adb exec-out screencap -p > evidencia/4-selector-con-maiz.png
-                break
-              fi
+            )
+            if [ -n "$C" ]; then
+              COORD=$C
+              ENCONTRADO=1
+              echo "widget en la lista, en $C (intento $i)" | tee -a evidencia/pasos.txt
+              adb exec-out screencap -p > evidencia/13-lista-con-maiz.png
+              break
             fi
+            adb shell input swipe $CX $((H * 80 / 100)) $CX $((H * 30 / 100)) 400 || true
+            sleep 1
           done
           if [ "$ENCONTRADO" = 1 ]; then
             adb shell input tap $COORD || true
             sleep 4
-            adb exec-out screencap -p > evidencia/4b-grupo-abierto.png
-            adb shell uiautomator dump /sdcard/g1.xml >/dev/null 2>&1 || true
-            adb pull /sdcard/g1.xml evidencia/ui-grupo-abierto.xml >/dev/null 2>&1 || true
-            CELDA=$(python3 - evidencia/ui-grupo-abierto.xml <<'PY6'
+            adb exec-out screencap -p > evidencia/14-tras-tocar-widget.png
+            adb shell uiautomator dump /sdcard/s4.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/s4.xml evidencia/ui-tras-tocar-widget.xml >/dev/null 2>&1 || true
+            CELDA=$(python3 - evidencia/ui-tras-tocar-widget.xml <<'PY6'
           import re, sys
           try:
               s = open(sys.argv[1], encoding='utf-8').read()
           except Exception:
               print('')
               raise SystemExit
-          salida = ''
-          for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
-              t = m.group(1).strip()
-              if re.match(r'^[0-9]+ *x *[0-9]+$', t):
-                  x = (int(m.group(2)) + int(m.group(4))) // 2
-                  y = int(m.group(3)) - 110
-                  if y < 60:
-                      y = 60
-                  salida = '%d %d' % (x, y)
-                  break
-          print(salida)
+          mejor = None
+          for m in re.finditer(r'<node[^>]*>', s):
+              n = m.group(0)
+              b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n)
+              if not b:
+                  continue
+              x1, y1, x2, y2 = (int(b.group(i)) for i in range(1, 5))
+              area = (x2 - x1) * (y2 - y1)
+              if area < 45000:
+                  continue
+              if mejor is None or area > mejor[0]:
+                  mejor = (area, (x1 + x2) // 2, (y1 + y2) // 2)
+          print('%d %d' % (mejor[1], mejor[2]) if mejor else '')
           PY6
             )
-            echo "celda del widget (punto de agarre) en: $CELDA" | tee -a evidencia/arrastre.txt
+            echo "celda en: $CELDA" | tee -a evidencia/pasos.txt
             if [ -n "$CELDA" ]; then
               adb shell input swipe $(echo $CELDA | cut -d' ' -f1) $(echo $CELDA | cut -d' ' -f2) $CX $((H * 32 / 100)) 2200 || true
               sleep 5
             fi
-            adb exec-out screencap -p > evidencia/5-tras-arrastrar.png
-            adb logcat -d -v threadtime > evidencia/logcat-agregar.txt || true
-            adb shell dumpsys appwidget > evidencia/appwidgets-tras-arrastrar.txt || true
-            grep -o 'widgets.size=[0-9]*' evidencia/appwidgets-tras-arrastrar.txt | head -3 | tee -a evidencia/arrastre.txt
-          else
-            echo "no encontre la fila Widget Maiz en la lista" | tee evidencia/arrastre.txt
+            adb exec-out screencap -p > evidencia/15-tras-arrastrar.png
+            adb logcat -d -v threadtime > evidencia/logcat-agregar-supernova.txt || true
           fi
           adb shell input keyevent 3 || true
           sleep 6
-          adb exec-out screencap -p > evidencia/6-inicio-con-widget.png
-          adb shell uiautomator dump /sdcard/i1.xml >/dev/null 2>&1 || true
-          adb pull /sdcard/i1.xml evidencia/ui-inicio.xml >/dev/null 2>&1 || true
-          adb logcat -d -v threadtime > evidencia/logcat-final.txt || true
+          adb exec-out screencap -p > evidencia/16-inicio-con-widget.png
           adb shell dumpsys appwidget > evidencia/appwidgets.txt || true
+          grep -o 'widgets.size=[0-9]*' evidencia/appwidgets.txt | head -3 | tee -a evidencia/pasos.txt
+          adb logcat -d -v threadtime > evidencia/logcat-final.txt || true
           CI
           cat prueba.sh
 
@@ -223,5 +219,5 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git config user.name "actions"
           git add -A
-          git commit -q -m "evidencia del widget ${GITHUB_RUN_NUMBER}" || true
+          git commit -q -m "evidencia supernova ${GITHUB_RUN_NUMBER}" || true
           git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/evidencia
