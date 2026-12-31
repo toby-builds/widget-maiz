@@ -227,7 +227,7 @@ jobs:
           salida = ''
           for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
               t = m.group(1).strip()
-              if re.match(r'^[0-9]+ *x *[0-9]+$', t):
+              if re.match(r'^[0-9]+ *[x×] *[0-9]+$', t):
                   x = (int(m.group(2)) + int(m.group(4))) // 2
                   y = int(m.group(3)) - 110
                   if y < 60:
@@ -238,6 +238,8 @@ jobs:
           PY6
             )
             if [ -z "$CELDA" ]; then CELDA=$COORD; fi
+            adb shell input keyevent 4 || true
+            sleep 1
             echo "agarre: $CELDA" | tee -a evidencia/pasos.txt
             adb shell input swipe $(echo $CELDA | cut -d' ' -f1) $(echo $CELDA | cut -d' ' -f2) $CX $((H * 32 / 100)) 2200 || true
             sleep 5
