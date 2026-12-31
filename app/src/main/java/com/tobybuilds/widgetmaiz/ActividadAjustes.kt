@@ -4,6 +4,9 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.util.Log
+import android.widget.FrameLayout
+import android.widget.RemoteViews
 import android.widget.Button
 import android.widget.RadioGroup
 import android.widget.TextView
@@ -63,6 +66,7 @@ class ActividadAjustes : Activity() {
         }
 
         actualizarTextoPermisos()
+        probarInflado()
     }
 
     override fun onResume() {
@@ -78,6 +82,20 @@ class ActividadAjustes : Activity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         actualizarTextoPermisos()
         notificarCambioDatos()
+    }
+
+    private fun probarInflado() {
+        val texto = findViewById<TextView>(R.id.texto_autodiagnostico)
+        val mensaje = try {
+            val vistas = RemoteViews(packageName, R.layout.widget_panel)
+            vistas.apply(this, FrameLayout(this))
+            "Widget OK: el layout se pinta sin errores."
+        } catch (t: Throwable) {
+            Log.e("WidgetMaiz", "Error al pintar el widget", t)
+            "ERROR al pintar el widget: " + t.javaClass.simpleName + ": " + t.message
+        }
+        Log.i("WidgetMaiz", mensaje)
+        texto.text = mensaje
     }
 
     private fun actualizarTextoPermisos() {
