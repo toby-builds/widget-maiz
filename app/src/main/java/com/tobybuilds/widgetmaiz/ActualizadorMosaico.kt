@@ -6,9 +6,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.os.Build
 import android.util.Log
 import android.util.TypedValue
 import android.view.View
+import android.view.ViewGroup
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 import java.text.SimpleDateFormat
@@ -287,6 +289,7 @@ object ActualizadorMosaico {
         if (!forma.grande) {
             vistas.setViewVisibility(R.id.modulo_semana, View.GONE)
             vistas.setViewVisibility(R.id.modulo_partidos, View.GONE)
+            ajustarVersiculo(contexto, vistas, forma)
             pintarVersiculo(contexto, vistas, colorTexto, colorAmbar)
             return vistas
         }
@@ -299,6 +302,7 @@ object ActualizadorMosaico {
             vistas.setViewVisibility(R.id.fila_partidos, View.VISIBLE)
             pintarPartidos(contexto, vistas, datos, colorTexto, colorGris, filasPartidos(forma.alto))
         }
+        ajustarVersiculo(contexto, vistas, forma)
         pintarVersiculo(contexto, vistas, colorTexto, colorAmbar)
         return vistas
     }
@@ -400,6 +404,19 @@ object ActualizadorMosaico {
                 vistas.setViewVisibility(idsPartidoFila[indice], View.GONE)
             }
         }
+    }
+
+    // El versiculo es el ultimo bloque: si el alto aprieta se le quita un poco para
+    // que el pie no quede cortado por detras (el caso 4x4). Con alto de sobra crece.
+    private fun ajustarVersiculo(contexto: Context, vistas: RemoteViews, forma: Forma) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        val altoDp = when {
+            forma.alto >= 300 -> 74
+            forma.alto >= 270 -> 66
+            else -> 56
+        }
+        val altoPx = altoDp * contexto.resources.displayMetrics.density
+        vistas.setViewLayoutHeight(R.id.modulo_versiculo, altoPx, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
     private fun pintarVersiculo(
