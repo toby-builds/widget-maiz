@@ -1,7 +1,8 @@
 name: Verificar el widget en el emulador
 
-# Instala el APK del último release en un emulador, abre la app y trata de poner
-# el widget en la pantalla de inicio. Deja capturas reales en la rama evidencia.
+# Instala el APK del último release en un emulador, abre la app, abre el selector
+# de widgets, baja hasta "Widget Maíz", lo pone en la pantalla de inicio y deja
+# capturas reales en la rama evidencia.
 
 on:
   workflow_dispatch:
@@ -45,7 +46,6 @@ jobs:
           adb install -r WidgetMaiz.apk | tee evidencia/instalacion.txt
           adb shell setprop persist.sys.timezone America/Caracas || true
           adb shell settings put system time_12_24 12 || true
-          adb shell cmd locale set-app-locales "$P" --locales es-ES || true
           for permiso in com.tobybuilds.recordatorio.permission.READ_TASKS \
                         com.tobybuilds.recordatorio.permission.WRITE_TASKS \
                         org.fossify.calendar.permission.READ_WIDGET \
@@ -59,52 +59,87 @@ jobs:
           sleep 2
           adb shell input keyevent 3 || true
           sleep 3
-          # Mantener pulsada la pantalla de inicio
+          SIZE=$(adb shell wm size | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1 \2/p' | tail -1)
+          W=$(echo "$SIZE" | cut -d' ' -f1)
+          H=$(echo "$SIZE" | cut -d' ' -f2)
+          echo "pantalla ${W}x${H}" | tee evidencia/pantalla.txt
+          CX=$((W / 2))
+          Y1=$((H * 82 / 100))
+          Y2=$((H * 35 / 100))
           adb shell am start -a android.appwidget.action.APPWIDGET_PICK --ei appWidgetId 1 || true
           sleep 6
           adb exec-out screencap -p > evidencia/3-selector.png
           ENCONTRADO=0
-          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
             adb shell uiautomator dump /sdcard/ui4.xml >/dev/null 2>&1 || true
-            adb pull /sdcard/ui4.xml evidencia/ui-selector.xml >/dev/null 2>&1 || true
-            COORD=$(python3 - <<'PY2'
-          import re
+            adb pull /sdcard/ui4.xml "evidencia/ui-s$i.xml" >/dev/null 2>&1 || true
+            COORD=$(python3 - "evidencia/ui-s$i.xml" <<'PY2'
+          import re, sys
           try:
-              s = open('evidencia/ui-selector.xml', encoding='utf-8').read()
+              s = open(sys.argv[1], encoding='utf-8').read()
           except Exception:
-              print(''); raise SystemExit
+              print('')
+              raise SystemExit
+          salida = ''
           for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
               t = m.group(1)
               if 'aíz' in t or 'aiz' in t.lower():
                   x = (int(m.group(2)) + int(m.group(4))) // 2
                   y = (int(m.group(3)) + int(m.group(5))) // 2
-                  print(f'{x} {y}')
+                  salida = '%d %d' % (x, y)
                   break
+          print(salida)
           PY2
             )
             if [ -n "$COORD" ]; then
               adb exec-out screencap -p > evidencia/4-selector-con-maiz.png
-              echo "encontrado en $COORD" | tee evidencia/selector.txt
-              adb shell input tap $COORD
+              echo "encontrado en $COORD (intento $i)" | tee evidencia/selector.txt
+              adb shell input tap $COORD || true
               ENCONTRADO=1
               break
             fi
-            adb shell input swipe 540 1300 540 900 300 || true
+            adb shell input swipe $CX $Y1 $CX $Y2 300 || true
             sleep 1
           done
-          sleep 5
-          adb exec-out screencap -p > evidencia/5-vista-previa.png
-          if [ "$ENCONTRADO" = 1 ]; then
-            adb shell input swipe 540 1000 540 1000 2000 || true
-            sleep 2
-            adb shell input swipe 540 1000 540 700 1200 || true
-            sleep 4
-          fi
-          adb shell input keyevent 3 || true
           sleep 4
+          adb exec-out screencap -p > evidencia/5-vista-previa.png
+          adb shell uiautomator dump /sdcard/ui6.xml >/dev/null 2>&1 || true
+          adb pull /sdcard/ui6.xml evidencia/ui-previa.xml >/dev/null 2>&1 || true
+          if [ "$ENCONTRADO" = 1 ]; then
+            BOTON=$(python3 - evidencia/ui-previa.xml <<'PY3'
+          import re, sys
+          try:
+              s = open(sys.argv[1], encoding='utf-8').read()
+          except Exception:
+              print('')
+              raise SystemExit
+          salida = ''
+          for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+              t = m.group(1).strip().lower()
+              if t in ('add', 'añadir', 'agregar', 'add widget', 'listo', 'done', 'colocar'):
+                  x = (int(m.group(2)) + int(m.group(4))) // 2
+                  y = (int(m.group(3)) + int(m.group(5))) // 2
+                  salida = '%d %d' % (x, y)
+                  break
+          print(salida)
+          PY3
+            )
+            if [ -n "$BOTON" ]; then
+              echo "boton anadir en $BOTON" | tee -a evidencia/selector.txt
+              adb shell input tap $BOTON || true
+              sleep 4
+            else
+              echo "sin boton; arrastro el widget hacia la pantalla" | tee -a evidencia/selector.txt
+              adb shell input swipe $CX $((H * 55 / 100)) $CX $((H * 30 / 100)) 1500 || true
+              sleep 3
+            fi
+          fi
+          adb exec-out screencap -p > evidencia/5b-despues.png
+          adb shell input keyevent 3 || true
+          sleep 5
           adb exec-out screencap -p > evidencia/6-inicio-con-widget.png
-          adb shell uiautomator dump /sdcard/ui5.xml >/dev/null 2>&1 || true
-          adb pull /sdcard/ui5.xml evidencia/ui-inicio.xml >/dev/null 2>&1 || true
+          adb shell uiautomator dump /sdcard/ui7.xml >/dev/null 2>&1 || true
+          adb pull /sdcard/ui7.xml evidencia/ui-inicio.xml >/dev/null 2>&1 || true
           adb shell dumpsys appwidget > evidencia/appwidgets.txt || true
           CI
           cat prueba.sh
