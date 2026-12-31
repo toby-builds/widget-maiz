@@ -205,7 +205,7 @@ object ActualizadorWidgetMaiz {
             ETIQUETA,
             "widget " + id + " alto=" + alto + "dp fijo=" + fijo + "dp disponible=" + disponible +
                 "dp filas=" + filas + " (eventos=" + eventos + " recordatorios=" + recordatorios +
-                " banda=" + (if (hayBanda) "si" else "no") + " clima=" + (if (clima.isEmpty()) "no" else "si") +
+                " banda=" + (if (usarBanda) "si" else "no") + " clima=" + (if (clima.isEmpty()) "no" else "si") +
                 ") altoFila=" + altoFila.toInt() + "dp"
         )
         return FilasWidget(
