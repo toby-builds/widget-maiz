@@ -6,7 +6,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
-import android.os.Build
 import android.util.Log
 import android.util.TypedValue
 import android.view.View
@@ -180,7 +179,7 @@ object ActualizadorWidgetMaiz {
         val topeRecordatorios = ConstantesWidgetMaiz.MAX_FILAS_RECORDATORIOS -
             if (recordatorioProximo != null) 1 else 0
 
-        val filasQueCaben = disponible / filaMedia
+        val filasQueCaben = maxOf(disponible / filaMedia, 6)
 
         var eventos = minOf(eventosColumna, topeEventos, filasQueCaben)
         var recordatorios = minOf(recordatoriosColumna, topeRecordatorios, filasQueCaben - eventos)
@@ -413,11 +412,6 @@ object ActualizadorWidgetMaiz {
             if (indice < visibles.size && indice < limites.eventos) {
                 val evento = visibles[indice]
                 vistas.setViewVisibility(idsFilasEventos[indice], View.VISIBLE)
-                if (limites.altoFila > 0f && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    vistas.setViewLayoutHeight(
-                        idsFilasEventos[indice], limites.altoFila, TypedValue.COMPLEX_UNIT_DIP
-                    )
-                }
                 vistas.setInt(idsBarrasEventos[indice], "setBackgroundColor", evento.color)
                 vistas.setTextViewText(idsEmojisEventos[indice], evento.emojis)
                 vistas.setTextViewText(idsTitulosEventos[indice], evento.titulo)
@@ -512,11 +506,6 @@ object ActualizadorWidgetMaiz {
             if (indice < visibles.size && indice < limites.recordatorios) {
                 val recordatorio = visibles[indice]
                 vistas.setViewVisibility(idsFilasRecordatorios[indice], View.VISIBLE)
-                if (limites.altoFila > 0f && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    vistas.setViewLayoutHeight(
-                        idsFilasRecordatorios[indice], limites.altoFila, TypedValue.COMPLEX_UNIT_DIP
-                    )
-                }
                 vistas.setImageViewResource(idsCasillasRecordatorios[indice], recursoCasilla)
                 vistas.setTextViewText(idsTitulosRecordatorios[indice], recordatorio.titulo)
                 vistas.setTextColor(idsTitulosRecordatorios[indice], colorTexto)
