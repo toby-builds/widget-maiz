@@ -1,0 +1,50 @@
+package com.tobybuilds.widgetmaiz
+
+object ConstantesWidgetMaiz {
+    const val PAQUETE_CALENDARIO = "com.calendario.propio.clon.debug"
+    const val ACTIVIDAD_EVENTO_CALENDARIO = "org.fossify.calendar.activities.EventActivity"
+    const val AUTORIDAD_CALENDARIO = "org.fossify.calendar.widget"
+    const val URI_EVENTOS = "content://org.fossify.calendar.widget/v1/eventos"
+    const val URI_LLAMADA_CALENDARIO = "content://org.fossify.calendar.widget"
+
+    const val PAQUETE_RECORDATORIO = "com.tobybuilds.recordatorio"
+    const val URI_RECORDATORIOS = "content://com.tobybuilds.recordatorio.api/v0/tasks"
+
+    const val PERMISO_LEER_EVENTOS = "org.fossify.calendar.permission.READ_WIDGET"
+    const val PERMISO_ESCRIBIR_EVENTOS = "org.fossify.calendar.permission.WRITE_WIDGET"
+    const val PERMISO_LEER_RECORDATORIOS = "com.tobybuilds.recordatorio.permission.READ_TASKS"
+    const val PERMISO_ESCRIBIR_RECORDATORIOS = "com.tobybuilds.recordatorio.permission.WRITE_TASKS"
+
+    const val ACCION_DATOS = "com.tobybuilds.widgetmaiz.DATOS"
+    const val ACCION_TERMINAR_EVENTO = "com.tobybuilds.widgetmaiz.ACCION_TERMINAR_EVENTO"
+    const val ACCION_TERMINAR_RECORDATORIO = "com.tobybuilds.widgetmaiz.ACCION_TERMINAR_RECORDATORIO"
+    const val ACCION_ALARMA_CAMBIO = "com.tobybuilds.widgetmaiz.ALARMA_CAMBIO"
+
+    const val EXTRA_ID = "id"
+    const val EXTRA_INICIO = "inicio"
+
+    const val MAX_FILAS_EVENTOS = 6
+    const val MAX_FILAS_RECORDATORIOS = 6
+    const val LIMITE_CONSULTA_EVENTOS = 12
+    const val LIMITE_CONSULTA_RECORDATORIOS = 20
+
+    const val NOMBRE_TRABAJO_PERIODICO = "trabajo_refresco_widget_maiz"
+
+    const val PREFS_NOMBRE = "ajustes_widget_maiz"
+    const val CLAVE_TEMA = "tema"
+    const val CLAVE_TAMANO_TEXTO = "tamano_texto"
+
+    const val TEMA_AUTOMATICO = "automatico"
+    const val TEMA_CLARO = "claro"
+    const val TEMA_OSCURO = "oscuro"
+
+    const val TAMANO_NORMAL = "normal"
+    const val TAMANO_GRANDE = "grande"
+
+    const val CODIGO_BASE_ABRIR_AJUSTES = 100
+    const val CODIGO_BASE_ABRIR_EVENTO = 200
+    const val CODIGO_BASE_TERMINAR_EVENTO = 300
+    const val CODIGO_BASE_ABRIR_RECORDATORIO = 400
+    const val CODIGO_BASE_TERMINAR_RECORDATORIO = 500
+    const val CODIGO_ALARMA = 900
+}
