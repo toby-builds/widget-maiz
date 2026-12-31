@@ -42,8 +42,10 @@ object VersiculosMaiz {
         cache?.let { return it }
         val lista = mutableListOf<Versiculo>()
         try {
-            val crudo = contexto.assets.open(ARCHIVO_EN_USO)
-            val entrada = if (ARCHIVO_EN_USO.endsWith(".gz")) GZIPInputStream(crudo) else crudo
+            // aapt guarda el .gz con otro nombre y ya descomprimido, asi que se prueban
+            // los dos nombres y se mira la cabecera para saber si viene comprimido.
+            val crudo = abrirAsset(contexto, ARCHIVO_EN_USO)
+            val entrada = if (vieneComprimido(crudo)) GZIPInputStream(crudo) else crudo
             entrada.bufferedReader(Charsets.UTF_8).useLines { lineas ->
                 lineas.forEach { linea ->
                     val corte = linea.indexOf('|')
@@ -62,6 +64,23 @@ object VersiculosMaiz {
         Log.i(ETIQUETA, "versiculos cargados: " + lista.size + " de " + ARCHIVO_EN_USO)
         cache = lista
         return lista
+    }
+
+    private fun abrirAsset(contexto: Context, nombre: String): java.io.InputStream {
+        return try {
+            contexto.assets.open(nombre)
+        } catch (t: Throwable) {
+            val sinGz = nombre.removeSuffix(".gz")
+            contexto.assets.open(sinGz)
+        }
+    }
+
+    private fun vieneComprimido(entrada: java.io.InputStream): Boolean {
+        entrada.mark(2)
+        val primero = entrada.read()
+        val segundo = entrada.read()
+        entrada.reset()
+        return primero == 0x1f && segundo == 0x8b
     }
 
     private fun mcd(a: Long, b: Long): Long = if (b == 0L) a else mcd(b, a % b)

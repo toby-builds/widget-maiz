@@ -167,6 +167,14 @@ class ActividadAjustes : Activity() {
         preferencias.climaCiudad = ciudad.etiqueta
         preferencias.climaLatitud = ciudad.latitud
         preferencias.climaLongitud = ciudad.longitud
+        // El clima que habia era de la ciudad anterior: se borra, para que el widget
+        // no enseñe dos ciudades a la vez mientras llega el dato nuevo.
+        preferencias.climaTexto = ""
+        preferencias.climaTemperatura = 0
+        preferencias.climaEstado = ""
+        preferencias.climaMaxima = 0
+        preferencias.climaMinima = 0
+        preferencias.climaEmoji = ""
         preferencias.climaActualizado = 0L
         campo.setText(ciudad.etiqueta)
         estado.text = getString(R.string.ciudad_guardada, ciudad.etiqueta)

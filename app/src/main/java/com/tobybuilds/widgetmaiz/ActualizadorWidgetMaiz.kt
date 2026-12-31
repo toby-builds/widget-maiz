@@ -211,7 +211,10 @@ object ActualizadorWidgetMaiz {
         val fijo = base + if (usarBanda) altoBanda else 0
         val disponible = (alto - fijo).coerceAtLeast(0)
 
-        val eventosColumna = datos.resultadoEventos.eventos.filter { it.id != eventoProximo?.id }.size
+        val ahoraLimites = System.currentTimeMillis()
+        val eventosColumna = datos.resultadoEventos.eventos
+            .filter { it.fin >= ahoraLimites && it.id != eventoProximo?.id }
+            .size
         val recordatoriosColumna =
             datos.resultadoRecordatorios.recordatorios.filter { it.id != recordatorioProximo?.id }.size
 
@@ -233,13 +236,19 @@ object ActualizadorWidgetMaiz {
             filasQueCaben / 2,
             MAXIMO_EVENTOS
         )
-        // Si no hay recordatorios ese dia, la columna izquierda usa todo el alto disponible.
-        val eventos = if (recordatoriosColumna == 0) {
-            minOf(eventosColumna, topeEventos, filasQueCaben, MAXIMO_EVENTOS)
-        } else {
-            parejas
+        // Si una de las dos columnas no tiene nada, la otra usa todo el alto.
+        // (Antes solo pasaba con los recordatorios, y con cero eventos la regla de
+        // columnas parejas dejaba tambien los recordatorios en cero: el widget salia vacio.)
+        val eventos = when {
+            recordatoriosColumna == 0 -> minOf(eventosColumna, topeEventos, filasQueCaben, MAXIMO_EVENTOS)
+            eventosColumna == 0 -> 0
+            else -> parejas
         }
-        val recordatorios = if (recordatoriosColumna == 0) 0 else parejas
+        val recordatorios = when {
+            eventosColumna == 0 -> minOf(recordatoriosColumna, topeRecordatorios, filasQueCaben)
+            recordatoriosColumna == 0 -> 0
+            else -> parejas
+        }
 
         val filas = eventos + recordatorios
         val altoFila = if (filas > 0) (disponible.toFloat() / filas) else 0f
@@ -467,8 +476,12 @@ object ActualizadorWidgetMaiz {
         tamVacio: Float,
         esOscuro: Boolean
     ) {
+        val ahoraFiltro = System.currentTimeMillis()
         val visibles = resultado.eventos.filter { evento ->
-            !(limites.bandaEsEvento && esElProximoEvento(resultado.eventos, evento))
+            // "Proximos" es lo que aun no ha terminado: los partidos de la manana
+            // se quedan fuera de esta lista (en el mosaico si se ven, son los del dia).
+            evento.fin >= ahoraFiltro &&
+                !(limites.bandaEsEvento && esElProximoEvento(resultado.eventos, evento))
         }
 
         if (!resultado.tienePermiso) {

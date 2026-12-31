@@ -29,8 +29,9 @@ import java.util.Locale
 object ActualizadorMosaico {
 
     private const val ETIQUETA = "WidgetMaizMosaico"
-    private const val ALTO_MINIMO_GRANDE = 290
-    private const val ANCHO_MINIMO_GRANDE = 340
+    // Con 4x4 (el tamaño que usa Toby) el mosaico tiene que salir completo: el alto
+    // manda, no el ancho.
+    private const val ALTO_MINIMO_GRANDE = 250
     private const val ALTO_MINIMO_MEDIANO = 200
     private const val MAXIMO_PARTIDOS = 6
     private const val MAXIMO_RECORDATORIOS = 4
@@ -115,7 +116,7 @@ object ActualizadorMosaico {
 
     fun formaPara(alto: Int, ancho: Int): Forma = when {
         alto < ALTO_MINIMO_MEDIANO -> Forma(breve = true, grande = false)
-        alto >= ALTO_MINIMO_GRANDE && ancho >= ANCHO_MINIMO_GRANDE -> Forma(breve = false, grande = true)
+        alto >= ALTO_MINIMO_GRANDE -> Forma(breve = false, grande = true)
         else -> Forma(breve = false, grande = false)
     }
 
@@ -203,7 +204,7 @@ object ActualizadorMosaico {
         val emojiClima = preferencias.climaEmoji.ifEmpty { "🌡" }
         val estadoClima = preferencias.climaEstado.ifEmpty { "" }
         val lineaClima = if (temp == 0 && estadoClima.isEmpty()) {
-            preferencias.climaTexto
+            preferencias.climaCiudad
         } else {
             emojiClima + " " + temp + "° " + estadoClima.lowercase(Locale("es", "ES"))
         }
@@ -242,6 +243,11 @@ object ActualizadorMosaico {
 
         // recordatorios
         val recordatorios = datos.resultadoRecordatorios.recordatorios
+        if (recordatorios.isEmpty()) {
+            vistas.setViewVisibility(R.id.modulo_recordatorios, View.GONE)
+        } else {
+            vistas.setViewVisibility(R.id.modulo_recordatorios, View.VISIBLE)
+        }
         for (indice in idsRecFila.indices) {
             if (indice < recordatorios.size && indice < MAXIMO_RECORDATORIOS) {
                 val item = recordatorios[indice]
@@ -266,7 +272,13 @@ object ActualizadorMosaico {
         }
 
         pintarSemana(contexto, vistas, datos, colorTexto, colorGris, esOscuro)
-        pintarPartidos(contexto, vistas, datos, colorTexto, colorGris)
+        // Si no hay partidos, el bloque se va y no deja hueco.
+        if (datos.resultadoEventos.eventos.isEmpty()) {
+            vistas.setViewVisibility(R.id.fila_partidos, View.GONE)
+        } else {
+            vistas.setViewVisibility(R.id.fila_partidos, View.VISIBLE)
+            pintarPartidos(contexto, vistas, datos, colorTexto, colorGris)
+        }
         pintarVersiculo(contexto, vistas, colorTexto, colorAmbar)
         return vistas
     }

@@ -30,8 +30,11 @@ class RepositorioWidgetMaiz(private val contexto: Context) {
 
         val ahora = System.currentTimeMillis()
         val hasta = calcularFinDelDia(ahora, diasAdicionales = 7)
+        // Desde el principio del dia, no desde ahora: los partidos de la mañana
+        // siguen siendo los partidos de hoy y Toby los quiere ver en el mosaico.
+        val desde = calcularInicioDelDia(ahora)
         val uri = Uri.parse(ConstantesWidgetMaiz.URI_EVENTOS).buildUpon()
-            .appendQueryParameter("desde", ahora.toString())
+            .appendQueryParameter("desde", desde.toString())
             .appendQueryParameter("hasta", hasta.toString())
             .appendQueryParameter("limite", ConstantesWidgetMaiz.LIMITE_CONSULTA_EVENTOS.toString())
             .build()
@@ -154,6 +157,16 @@ class RepositorioWidgetMaiz(private val contexto: Context) {
             contexto.contentResolver.update(uri, valores, null, null)
         } catch (_: Exception) {
         }
+    }
+
+    private fun calcularInicioDelDia(referenciaMillis: Long): Long {
+        return Calendar.getInstance().apply {
+            timeInMillis = referenciaMillis
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
     }
 
     private fun calcularFinDelDia(referenciaMillis: Long, diasAdicionales: Int): Long {

@@ -37,6 +37,7 @@
     <string name="en_horas_minutos">EN %1$d H %2$d MIN</string>
     <string name="ahora_mismo">AHORA</string>
     <string name="seccion_clima">Clima</string>
+    <string name="seccion_ciudad">Ciudad</string>
     <string name="pista_ciudad">Ciudad del clima</string>
     <string name="boton_guardar_ciudad">Guardar ciudad</string>
     <string name="ciudad_guardada">Ciudad guardada: %1$s</string>

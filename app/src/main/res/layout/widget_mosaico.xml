@@ -624,6 +624,7 @@
         </LinearLayout>
         </LinearLayout>
         <LinearLayout
+            android:id="@+id/fila_partidos"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_marginTop="@dimen/mosaico_hueco"
@@ -888,6 +889,7 @@
                     android:id="@+id/rotulo_versiculo"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
                     android:ellipsize="end"
                     android:letterSpacing="0.08"
                     android:maxLines="1"
@@ -901,7 +903,7 @@
                     android:layout_marginTop="2dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
-                    android:maxLines="3"
+                    android:maxLines="2"
                     android:textColor="@color/texto_oscuro"
                     android:textSize="@dimen/mosaico_texto_versiculo"
                     android:textStyle="italic" />
