@@ -2,6 +2,7 @@
 <resources>
     <dimen name="ancho_referencia_widget">328dp</dimen>
     <dimen name="esquinas_fondo">16dp</dimen>
+    <dimen name="margen_exterior">8dp</dimen>
     <dimen name="relleno_horizontal">12dp</dimen>
     <dimen name="relleno_vertical">8dp</dimen>
 
