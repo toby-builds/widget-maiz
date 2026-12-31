@@ -3,6 +3,7 @@ package com.tobybuilds.widgetmaiz
 import android.app.Activity
 import android.content.res.Configuration
 import android.os.Bundle
+import android.util.Log
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -58,10 +59,22 @@ class ActividadCaptura : Activity() {
         )
         for ((ancho, alto, etiqueta) in mosaicos) {
             contenedor.addView(rotulo(contexto, etiqueta + " · " + ancho + " x " + alto + " dp"))
-            val datos = datosDePrueba()
-            val forma = ActualizadorMosaico.formaPara(alto, ancho)
-            val vistas = ActualizadorMosaico.construirVistas(contexto, datos, preferencias, forma)
-            contenedor.addView(caja(contexto, vistas, ancho, alto))
+            // Si algo falla, se apunta la traza y se sigue: asi la captura dice cual
+            // forma rompe y por que, en vez de quedarse en blanco.
+            try {
+                val datos = datosDePrueba()
+                val forma = ActualizadorMosaico.formaPara(alto, ancho)
+                val vistas = ActualizadorMosaico.construirVistas(contexto, datos, preferencias, forma)
+                contenedor.addView(caja(contexto, vistas, ancho, alto))
+            } catch (t: Throwable) {
+                Log.e("WidgetMaizCaptura", "FALLO mosaico " + etiqueta + " " + ancho + "x" + alto, t)
+                val aviso = TextView(contexto).apply {
+                    text = "FALLO: " + t.javaClass.simpleName + ": " + t.message
+                    setTextColor(0xFFFF5555.toInt())
+                    textSize = 12f
+                }
+                contenedor.addView(aviso)
+            }
         }
     }
 
