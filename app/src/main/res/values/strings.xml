@@ -11,6 +11,7 @@
     <string name="falta_permiso_calendario">Falta el permiso de Calendario</string>
     <string name="falta_permiso_recordatorios">Falta el permiso de Recordatorio</string>
     <string name="todo_el_dia">Todo el día</string>
+    <string name="widget_no_disponible">Abre Widget Maíz para revisar los permisos</string>
     <string name="terminar_evento">Terminar evento</string>
     <string name="terminar_recordatorio">Terminar recordatorio</string>
 
@@ -27,6 +28,5 @@
 
     <string name="seccion_tamano">Tamaño del texto</string>
     <string name="tamano_normal">Normal</string>
-    <string name="tamano_grande"
->Grande</string>
+    <string name="tamano_grande">Grande</string>
 </resources>
