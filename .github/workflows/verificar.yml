@@ -62,35 +62,50 @@ jobs:
           # Mantener pulsada la pantalla de inicio
           adb shell am start -a android.appwidget.action.APPWIDGET_PICK --ei appWidgetId 1 || true
           sleep 6
-          adb exec-out screencap -p > evidencia/2-menu-inicio.png
-          adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-          adb pull /sdcard/ui.xml evidencia/ui-menu.xml >/dev/null 2>&1 || true
-          # Tocar Widgets si aparece
-          COORD=$(python3 - <<'PY'
-          import re,sys
+          adb exec-out screencap -p > evidencia/3-selector.png
+          ENCONTRADO=0
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            adb shell uiautomator dump /sdcard/ui4.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/ui4.xml evidencia/ui-selector.xml >/dev/null 2>&1 || true
+            COORD=$(python3 - <<'PY2'
+          import re
           try:
-              s=open('evidencia/ui-menu.xml').read()
+              s = open('evidencia/ui-selector.xml', encoding='utf-8').read()
           except Exception:
-              print(''); sys.exit()
-          m=re.search(r'text="Widgets"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s)
-          if m:
-              x=(int(m.group(1))+int(m.group(3)))//2; y=(int(m.group(2))+int(m.group(4)))//2
-              print(f'{x} {y}')
-          PY
-          )
-          if [ -n "$COORD" ]; then adb shell input tap $COORD; fi
-          sleep 7
-          adb exec-out screencap -p > evidencia/3-lista-widgets.png
-          for i in 1 2 3 4 5 6; do
-            adb shell uiautomator dump /sdcard/ui3.xml >/dev/null 2>&1 || true
-            adb pull /sdcard/ui3.xml evidencia/ui-lista.xml >/dev/null 2>&1 || true
-            if grep -q 'Widget Maíz' evidencia/ui-lista.xml 2>/dev/null; then break; fi
-            adb shell input swipe 540 1400 540 600 400 || true
-            sleep 2
+              print(''); raise SystemExit
+          for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+              t = m.group(1)
+              if 'aíz' in t or 'aiz' in t.lower():
+                  x = (int(m.group(2)) + int(m.group(4))) // 2
+                  y = (int(m.group(3)) + int(m.group(5))) // 2
+                  print(f'{x} {y}')
+                  break
+          PY2
+            )
+            if [ -n "$COORD" ]; then
+              adb exec-out screencap -p > evidencia/4-selector-con-maiz.png
+              echo "encontrado en $COORD" | tee evidencia/selector.txt
+              adb shell input tap $COORD
+              ENCONTRADO=1
+              break
+            fi
+            adb shell input swipe 540 1300 540 900 300 || true
+            sleep 1
           done
-          adb exec-out screencap -p > evidencia/4-lista-con-maiz.png
-          adb shell uiautomator dump /sdcard/ui2.xml >/dev/null 2>&1 || true
-          adb pull /sdcard/ui2.xml evidencia/ui-widgets.xml >/dev/null 2>&1 || true
+          sleep 5
+          adb exec-out screencap -p > evidencia/5-vista-previa.png
+          if [ "$ENCONTRADO" = 1 ]; then
+            adb shell input swipe 540 1000 540 1000 2000 || true
+            sleep 2
+            adb shell input swipe 540 1000 540 700 1200 || true
+            sleep 4
+          fi
+          adb shell input keyevent 3 || true
+          sleep 4
+          adb exec-out screencap -p > evidencia/6-inicio-con-widget.png
+          adb shell uiautomator dump /sdcard/ui5.xml >/dev/null 2>&1 || true
+          adb pull /sdcard/ui5.xml evidencia/ui-inicio.xml >/dev/null 2>&1 || true
+          adb shell dumpsys appwidget > evidencia/appwidgets.txt || true
           CI
           cat prueba.sh
 
