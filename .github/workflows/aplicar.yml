@@ -14,26 +14,21 @@ jobs:
       - name: Aplicar el archivo
         env:
           PAQUETE: |
-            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
-            kSNHjs+AvwHke5D1ACgAAA==
+            H4sIAAAAAAAAA+1VwW4bNxD1WV8xsC8OoCwkWYoAX4o0cYG0iePCadEeZ3dpmwGXXJO7qpVTrv0MXwr44EPgDyjQ/ZN+Sd9wJUs2
+            GvQUtAX4AEkQl5x5fPNm9uXRi1enr94eH51mVbnzZTAC5rOZ/I7ns9H2r+BgMn+2M54djGez6RQ/O6PxZD6Z7tDoC/F5gDY07Il2
+            Atsyd1ef3fdPz/+n2KOXqtBBO6sClcrQL7o8Vw294e72w2Bw7BqWdTKOLltFSyYVmu4aS4Uudemodp7euXw5pJo9k3W0cGahPDEV
+            XOWavek3Fa2yDVPtXa05Gwz29ugdV9x9cjFv5QLrwh3S9Go6GDyNtB4kIGw6GAuXUhdaVblX8mcymjwb0kIri733/A9pE5IWIG0l
+            bjYgOm0DmBrOPYdD2sUqBUULRTlCZPTH7yfId9l2N3Ll/gahUV/Rqaalk+tdtlp5h3AHf378bXWWz52puXTZLpgfGXlIRokiqth6
+            SsdODvRRhWHTCzAkq4WicGarzzQ0dpu1n968BvFNcYYUtIWQ6ryFoh6J2DYqZMj9mkHHB93d2Viv7gZJcDFUTggF7cEWlTZM42yc
+            TWnfK6MYpGrfqpyfjudP+tq86O6qyLbxnPN7lpr8YHvuq4K6qtaGC0k2RPzgTKzAOm+N+nV38dKV+lAYtBl7kDYuUl1p0QeRywqJ
+            Nje6wD8u8dWqhaMLyM/3McVLuuTNeexrLT0/+S5SyuExF9WBCti7L+mYQgvflirALuA3mT4w0eq+JzAQhIKO98lwKKjuE5vujvY/
+            az3UaNHdlso9GQxOkblxBW5adHelPn9MH0toi7a7NmLK2usKVor591APcU6tVay0VLG7LVqR1MLJMLcoGB1YOIuiIK7U5OjBU/GU
+            umrc4xjIVmqYEU+CE/pQ5cw1rrdSwTWTC0XrWRoHZuuD5IYt+mdJu9+2bGk8OjyY7wof2NZrY2IFwNiXWOvjIm3N4t6FrGZbBGN8
+            nOhu5ZRRaiglE2X4QtbwMUaBqOFISM4+7/0Sh0YrTXGIMxbDBXsqHSrepo4y80LUa3x33Q+z/hqNeLa7sWslcb+oFgQP68EGSheM
+            c6gOyyRZmY1jW6hViSYZJpFU96G4yxhBJgoo4Egt5vhaw8qxQt/LwIBOrgTxZn0+N05OlX8XKqyi/ezaH6WbXaSuRGwO/D7K+g2b
+            hldjONqt71beFAEbSV2x1Hx/KxIXqm5i1yiL7lX3xoCtoAyU9eoMhG2BGbWU/+uJ8iTSw2SU4DCOPJPbwpL9S0FbmNJwuRrvb6Mv
+            yvUIcSJG96vpSatVH8R3C6qFz1ZLPJ4OMg82rQShpJOywb/99kxISEhISEhISEhISEhISEhISEhISEhISEhISEhISPhv4C+h2ye4
+            ACgAAA==
         run: |
           set -euo pipefail
           echo "$PAQUETE" | base64 -d > /tmp/fuente.tar.gz
@@ -41,5 +36,5 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git config user.name "actions"
           git add -A
-          git commit -q -m "Mosaico en 4x4 (tamano decidido por Toby) y nota de decisiones" || echo "sin cambios"
+          git commit -q -m "DECISIONES: los dos pendientes del versiculo que senalo Toby" || echo "sin cambios"
           git push
