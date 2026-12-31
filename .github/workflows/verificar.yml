@@ -1,17 +1,11 @@
 name: Verificar el widget en el emulador
 
-# Instala el APK del último release y el lanzador Supernova (Super Launcher) en
-# la versión que se indique, pone Supernova como lanzador predeterminado y
-# prueba ahi: lista de widgets, poner el widget y ver si infla. Deja capturas,
-# dumps de UI y logcat en la rama evidencia.
+# Instala Widget Maiz (ultimo release) y Supernova v0.3.2, pone Supernova como
+# lanzador, recorre su asistente inicial, intenta poner el widget y captura.
+# Guarda capturas, dumps de UI y el log del widget en la rama evidencia.
 
 on:
   workflow_dispatch:
-    inputs:
-      supernova:
-        description: "Version de Supernova a instalar (por ejemplo 0.3.2 o 0.4.0)"
-        required: true
-        default: "0.3.2"
 
 permissions:
   contents: write
@@ -23,20 +17,19 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Traer el APK del último release y Supernova
+      - name: Traer los APK
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SUPERNOVA: ${{ inputs.supernova }}
         run: |
           set -euo pipefail
           API="https://api.github.com/repos/${GITHUB_REPOSITORY}"
           URL=$(curl -sS -H "Authorization: Bearer ${GH_TOKEN}" "${API}/releases?per_page=1" | python3 -c "import json,sys; r=json.load(sys.stdin)[0]; print([a['browser_download_url'] for a in r['assets'] if a['name'].endswith('.apk')][0])")
-          echo "APK: $URL"
+          echo "Widget: $URL"
           curl -sSL -o WidgetMaiz.apk "$URL"
-          SUP="https://github.com/tanujnotes/Supernova/releases/download/v${SUPERNOVA}/Supernova-v${SUPERNOVA}.apk"
-          echo "Supernova: $SUP"
-          curl -sSL -o Supernova.apk "$SUP"
-          ls -la WidgetMaiz.apk Supernova.apk
+          curl -sSL -o Supernova.apk "https://github.com/tanujnotes/Supernova/releases/download/v0.3.2/Supernova-v0.3.2.apk"
+          curl -sSL -o Calendario.apk "https://raw.githubusercontent.com/toby-builds/calendario-prueba/salidas/salidas/calendario-oficial.apk"
+          curl -sSL -o Recordatorio.apk "https://github.com/toby-builds/recordatorio-caldav/releases/download/prueba-21/Recordatorio-1.0.10-1020.apk"
+          ls -la *.apk
 
       - name: KVM
         run: |
@@ -56,8 +49,9 @@ jobs:
           adb wait-for-device
           adb install -r WidgetMaiz.apk | tee evidencia/instalacion-widget.txt
           adb install -r Supernova.apk | tee evidencia/instalacion-supernova.txt
+          adb install -r Calendario.apk | tee evidencia/instalacion-calendario.txt || true
+          adb install -r Recordatorio.apk | tee evidencia/instalacion-recordatorio.txt || true
           adb shell dumpsys package $S | grep -m2 'versionName\|versionCode' | tee evidencia/version-supernova.txt || true
-          adb shell pm list packages | grep -i 'supernova\|widgetmaiz' | tee -a evidencia/version-supernova.txt || true
           adb shell setprop persist.sys.timezone America/Caracas || true
           adb shell settings put system time_12_24 12 || true
           for permiso in com.tobybuilds.recordatorio.permission.READ_TASKS \
@@ -68,37 +62,41 @@ jobs:
           done
           adb shell am start -W -n "$P/.ActividadAjustes" | tee evidencia/arranque.txt
           sleep 5
-          adb exec-out screencap -p > evidencia/1-app-abre.png
+          adb exec-out screencap -p > evidencia/1-ajustes.png
           adb shell input keyevent 3 || true
           sleep 2
           adb shell cmd package set-home-activity $S || true
-          adb shell cmd package set-home-activity $S/.MainActivity || true
           adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME || true
           sleep 6
-          for k in 1 2 3 4 5 6; do
+          adb logcat -c || true
+          for k in $(seq 1 10); do
             adb shell uiautomator dump /sdcard/s0.xml >/dev/null 2>&1 || true
-            adb pull /sdcard/s0.xml evidencia/ui-onboarding.xml >/dev/null 2>&1 || true
-            SALTA=$(python3 - evidencia/ui-onboarding.xml <<'PY8'
+            adb pull /sdcard/s0.xml evidencia/ui-paso.xml >/dev/null 2>&1 || true
+            SALTA=$(python3 - evidencia/ui-paso.xml <<'PY8'
           import re, sys
           try:
               s = open(sys.argv[1], encoding='utf-8').read()
           except Exception:
               print('')
               raise SystemExit
+          objetivos = ('skip', 'saltar', 'omitir', 'next', 'siguiente', 'comenzar', 'empezar',
+                       'got it', 'keep on', 'mantener', 'turn off', 'desactivar',
+                       'set as my home screen', 'establecer como pantalla de inicio',
+                       'set as home', 'done', 'listo', 'allow', 'permitir', 'continue', 'continuar')
           salida = ''
           for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
               t = m.group(1).strip().lower()
-              if t in ('skip', 'saltar', 'omitir', 'next', 'siguiente', 'comenzar', 'empezar', 'got it', 'set as my home screen', 'establecer como pantalla de inicio', 'set as home', 'done', 'listo'):
+              if t in objetivos:
                   x = (int(m.group(2)) + int(m.group(4))) // 2
                   y = (int(m.group(3)) + int(m.group(5))) // 2
-                  salida = '%d %d' % (x, y)
+                  salida = '%d %d %s' % (x, y, t)
                   break
           print(salida)
           PY8
             )
             if [ -n "$SALTA" ]; then
-              echo "onboarding: toco $SALTA" | tee -a evidencia/pasos.txt
-              adb shell input tap $SALTA || true
+              echo "asistente: toco $SALTA" | tee -a evidencia/pasos.txt
+              adb shell input tap $(echo $SALTA | cut -d' ' -f1) $(echo $SALTA | cut -d' ' -f2) || true
               sleep 3
             else
               break
@@ -107,21 +105,19 @@ jobs:
           adb exec-out screencap -p > evidencia/10-inicio-supernova.png
           adb shell uiautomator dump /sdcard/s1.xml >/dev/null 2>&1 || true
           adb pull /sdcard/s1.xml evidencia/ui-inicio-supernova.xml >/dev/null 2>&1 || true
-          grep -ho 'text="[^"]*"\|content-desc="[^"]*"' evidencia/ui-inicio-supernova.xml | sort -u | tee evidencia/textos-inicio-supernova.txt || true
+          grep -ho 'text="[^"]*"\|content-desc="[^"]*"' evidencia/ui-inicio-supernova.xml | sort -u > evidencia/textos-inicio.txt || true
           SIZE=$(adb shell wm size | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1 \2/p' | tail -1)
           W=$(echo "$SIZE" | cut -d' ' -f1)
           H=$(echo "$SIZE" | cut -d' ' -f2)
           echo "pantalla ${W}x${H}" | tee evidencia/pantalla.txt
           CX=$((W / 2))
-          adb logcat -c || true
-          adb shell input swipe $CX $((H * 55 / 100)) $CX $((H * 55 / 100)) 900 || true
+          adb shell input swipe $CX $((H * 60 / 100)) $CX $((H * 60 / 100)) 900 || true
           sleep 3
-          adb exec-out screencap -p > evidencia/11-menu-supernova.png
+          adb exec-out screencap -p > evidencia/11-menu.png
           adb shell uiautomator dump /sdcard/s2.xml >/dev/null 2>&1 || true
-          adb pull /sdcard/s2.xml evidencia/ui-menu-supernova.xml >/dev/null 2>&1 || true
-          grep -ho 'text="[^"]*"\|content-desc="[^"]*"' evidencia/ui-menu-supernova.xml | sort -u | tee evidencia/textos-menu-supernova.txt || true
-          adb logcat -d -v threadtime > evidencia/logcat-inicio-supernova.txt || true
-          OPC=$(python3 - evidencia/ui-menu-supernova.xml <<'PY7'
+          adb pull /sdcard/s2.xml evidencia/ui-menu.xml >/dev/null 2>&1 || true
+          grep -ho 'text="[^"]*"\|content-desc="[^"]*"' evidencia/ui-menu.xml | sort -u > evidencia/textos-menu.txt || true
+          OPC=$(python3 - evidencia/ui-menu.xml <<'PY7'
           import re, sys
           try:
               s = open(sys.argv[1], encoding='utf-8').read()
@@ -131,7 +127,7 @@ jobs:
           salida = ''
           for m in re.finditer(r'(?:text|content-desc)="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
               t = m.group(1).strip().lower()
-              if 'widget' in t or 'widg' in t or 'ajuste' in t or 'setting' in t:
+              if 'widget' in t:
                   x = (int(m.group(2)) + int(m.group(4))) // 2
                   y = (int(m.group(3)) + int(m.group(5))) // 2
                   salida = '%d %d' % (x, y)
@@ -139,18 +135,18 @@ jobs:
           print(salida)
           PY7
           )
-          echo "opcion de widgets en: $OPC" | tee evidencia/pasos.txt
+          echo "opcion widgets: $OPC" | tee -a evidencia/pasos.txt
           if [ -n "$OPC" ]; then
             adb shell input tap $OPC || true
             sleep 4
           fi
-          adb exec-out screencap -p > evidencia/12-tras-tocar.png
+          adb exec-out screencap -p > evidencia/12-lista.png
           adb shell uiautomator dump /sdcard/s3.xml >/dev/null 2>&1 || true
-          adb pull /sdcard/s3.xml evidencia/ui-tras-tocar.xml >/dev/null 2>&1 || true
-          grep -ho 'text="[^"]*"\|content-desc="[^"]*"' evidencia/ui-tras-tocar.xml | sort -u | tee -a evidencia/pasos.txt || true
+          adb pull /sdcard/s3.xml evidencia/ui-lista.xml >/dev/null 2>&1 || true
+          grep -ho 'text="[^"]*"\|content-desc="[^"]*"' evidencia/ui-lista.xml | sort -u > evidencia/textos-lista.txt || true
           ENCONTRADO=0
           COORD=""
-          for i in 1 2 3 4 5 6 7 8 9 10; do
+          for i in 1 2 3 4 5 6 7 8; do
             adb shell uiautomator dump /sdcard/w$i.xml >/dev/null 2>&1 || true
             adb pull /sdcard/w$i.xml "evidencia/ui-widgets-$i.xml" >/dev/null 2>&1 || true
             C=$(python3 - "evidencia/ui-widgets-$i.xml" <<'PY2'
@@ -174,55 +170,52 @@ jobs:
             if [ -n "$C" ]; then
               COORD=$C
               ENCONTRADO=1
-              echo "widget en la lista, en $C (intento $i)" | tee -a evidencia/pasos.txt
+              echo "widget en lista: $C (intento $i)" | tee -a evidencia/pasos.txt
               adb exec-out screencap -p > evidencia/13-lista-con-maiz.png
               break
             fi
-            adb shell input swipe $CX $((H * 80 / 100)) $CX $((H * 30 / 100)) 400 || true
+            adb shell input swipe $CX $((H * 78 / 100)) $CX $((H * 32 / 100)) 400 || true
             sleep 1
           done
           if [ "$ENCONTRADO" = 1 ]; then
             adb shell input tap $COORD || true
             sleep 4
-            adb exec-out screencap -p > evidencia/14-tras-tocar-widget.png
+            adb exec-out screencap -p > evidencia/14-tras-tocar.png
             adb shell uiautomator dump /sdcard/s4.xml >/dev/null 2>&1 || true
-            adb pull /sdcard/s4.xml evidencia/ui-tras-tocar-widget.xml >/dev/null 2>&1 || true
-            CELDA=$(python3 - evidencia/ui-tras-tocar-widget.xml <<'PY6'
+            adb pull /sdcard/s4.xml evidencia/ui-tras-tocar.xml >/dev/null 2>&1 || true
+            grep -ho 'text="[^"]*"\|content-desc="[^"]*"' evidencia/ui-tras-tocar.xml | sort -u >> evidencia/pasos.txt || true
+            CELDA=$(python3 - evidencia/ui-tras-tocar.xml <<'PY6'
           import re, sys
           try:
               s = open(sys.argv[1], encoding='utf-8').read()
           except Exception:
               print('')
               raise SystemExit
-          mejor = None
-          for m in re.finditer(r'<node[^>]*>', s):
-              n = m.group(0)
-              b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n)
-              if not b:
-                  continue
-              x1, y1, x2, y2 = (int(b.group(i)) for i in range(1, 5))
-              area = (x2 - x1) * (y2 - y1)
-              if area < 45000:
-                  continue
-              if mejor is None or area > mejor[0]:
-                  mejor = (area, (x1 + x2) // 2, (y1 + y2) // 2)
-          print('%d %d' % (mejor[1], mejor[2]) if mejor else '')
+          salida = ''
+          for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+              t = m.group(1).strip()
+              if re.match(r'^[0-9]+ *x *[0-9]+$', t):
+                  x = (int(m.group(2)) + int(m.group(4))) // 2
+                  y = int(m.group(3)) - 110
+                  if y < 60:
+                      y = 60
+                  salida = '%d %d' % (x, y)
+                  break
+          print(salida)
           PY6
             )
-            echo "celda en: $CELDA" | tee -a evidencia/pasos.txt
-            if [ -n "$CELDA" ]; then
-              adb shell input swipe $(echo $CELDA | cut -d' ' -f1) $(echo $CELDA | cut -d' ' -f2) $CX $((H * 32 / 100)) 2200 || true
-              sleep 5
-            fi
+            if [ -z "$CELDA" ]; then CELDA=$COORD; fi
+            echo "agarre: $CELDA" | tee -a evidencia/pasos.txt
+            adb shell input swipe $(echo $CELDA | cut -d' ' -f1) $(echo $CELDA | cut -d' ' -f2) $CX $((H * 32 / 100)) 2200 || true
+            sleep 5
             adb exec-out screencap -p > evidencia/15-tras-arrastrar.png
-            adb logcat -d -v threadtime > evidencia/logcat-agregar-supernova.txt || true
           fi
           adb shell input keyevent 3 || true
           sleep 6
           adb exec-out screencap -p > evidencia/16-inicio-con-widget.png
           adb shell dumpsys appwidget > evidencia/appwidgets.txt || true
           (grep -o 'widgets.size=[0-9]*' evidencia/appwidgets.txt | head -3 | tee -a evidencia/pasos.txt) || true
-          adb logcat -d -v threadtime > evidencia/logcat-final.txt || true
+          adb logcat -d -v threadtime | grep -i 'WidgetMaiz' > evidencia/log-widget.txt || true
           CI
           cat prueba.sh
 
