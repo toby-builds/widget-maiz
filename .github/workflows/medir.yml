@@ -1,0 +1,70 @@
+name: Medir el mosaico
+
+# Mide el mosaico de verdad sin emulador: levanta Android en la maquina (Robolectric),
+# infla las RemoteViews reales a dos alturas, guarda una captura de cada una y falla
+# si algun bloque se queda sin altura. Las capturas van a la rama evidencia.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Descargar la fuente
+        uses: actions/checkout@v5
+
+      - name: Preparar Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Instalar el SDK de Android
+        run: |
+          set -euo pipefail
+          SDKM=$(command -v sdkmanager || printf '%s/cmdline-tools/latest/bin/sdkmanager' "$ANDROID_HOME")
+          yes | "$SDKM" --licenses >/dev/null 2>&1 || true
+          "$SDKM" 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0'
+
+      - name: Preparar la Biblia
+        run: |
+          set -euo pipefail
+          python3 herramientas/preparar_biblia.py
+
+      - name: Medir el mosaico
+        id: medir
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          mkdir -p evidencia
+          gradle --no-daemon :app:testDebugUnitTest --tests '*MosaicoMedidasTest*' > medir.log 2>&1
+          echo "resultado: $?" | tee evidencia/resultado.txt
+          cp -f app/build/evidencia/*.png evidencia/ 2>/dev/null || true
+          cp -f app/build/evidencia/*.txt evidencia/ 2>/dev/null || true
+          tail -80 medir.log > evidencia/log.txt || true
+          ls -la evidencia
+
+      - name: Guardar la evidencia
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          ls -la evidencia || true
+          cd evidencia
+          git init -q .
+          git config user.email "actions@users.noreply.github.com"
+          git config user.name "actions"
+          git add -A
+          git commit -q -m "medidas del mosaico ${GITHUB_RUN_NUMBER}" || true
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/evidencia
