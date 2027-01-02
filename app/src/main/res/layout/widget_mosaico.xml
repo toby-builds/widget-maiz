@@ -275,8 +275,7 @@
                 <LinearLayout
                     android:id="@+id/rec_fila_0"
                     android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1"
+                    android:layout_height="@dimen/mosaico_alto_fila_rec"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:visibility="gone">
@@ -306,8 +305,7 @@
                 <LinearLayout
                     android:id="@+id/rec_fila_1"
                     android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1"
+                    android:layout_height="@dimen/mosaico_alto_fila_rec"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:visibility="gone">
@@ -337,8 +335,7 @@
                 <LinearLayout
                     android:id="@+id/rec_fila_2"
                     android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1"
+                    android:layout_height="@dimen/mosaico_alto_fila_rec"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:visibility="gone">
@@ -368,8 +365,7 @@
                 <LinearLayout
                     android:id="@+id/rec_fila_3"
                     android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1"
+                    android:layout_height="@dimen/mosaico_alto_fila_rec"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:visibility="gone">
@@ -664,8 +660,7 @@
                     <LinearLayout
                         android:id="@+id/partido_fila_0"
                         android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
+                        android:layout_height="@dimen/mosaico_alto_fila_partido"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:visibility="gone">
@@ -696,8 +691,7 @@
                     <LinearLayout
                         android:id="@+id/partido_fila_1"
                         android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
+                        android:layout_height="@dimen/mosaico_alto_fila_partido"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:visibility="gone">
@@ -728,8 +722,7 @@
                     <LinearLayout
                         android:id="@+id/partido_fila_2"
                         android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
+                        android:layout_height="@dimen/mosaico_alto_fila_partido"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:visibility="gone">
@@ -767,8 +760,7 @@
                     <LinearLayout
                         android:id="@+id/partido_fila_3"
                         android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
+                        android:layout_height="@dimen/mosaico_alto_fila_partido"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:visibility="gone">
@@ -799,8 +791,7 @@
                     <LinearLayout
                         android:id="@+id/partido_fila_4"
                         android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
+                        android:layout_height="@dimen/mosaico_alto_fila_partido"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:visibility="gone">
@@ -831,8 +822,7 @@
                     <LinearLayout
                         android:id="@+id/partido_fila_5"
                         android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
+                        android:layout_height="@dimen/mosaico_alto_fila_partido"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:visibility="gone">

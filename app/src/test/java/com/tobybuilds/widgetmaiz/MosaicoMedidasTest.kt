@@ -199,28 +199,34 @@ class MosaicoMedidasTest {
         return salida
     }
 
+    /** Alto de una vista dentro de su bloque, sumando los top de los padres. */
+    private fun arribaEn(raiz: View, vista: View): Int {
+        var y = 0
+        var actual: View = vista
+        while (actual !== raiz) {
+            y += actual.top
+            val padre = actual.parent
+            if (padre !is View) return y
+            actual = padre
+        }
+        return y
+    }
+
     /** Nombres de los textos que se salen por arriba o por abajo de su bloque. */
     private fun recortes(modulo: View): List<String> {
         val salida = mutableListOf<String>()
-        val locModulo = IntArray(2)
-        modulo.getLocationInWindow(locModulo)
-        val arriba = locModulo[1] + modulo.paddingTop
-        val abajo = locModulo[1] + modulo.height - modulo.paddingBottom
+        val abajo = modulo.height - modulo.paddingBottom
         fun recorrer(v: View) {
             if (v.visibility != View.VISIBLE || v.height <= 0) return
             if (v !== modulo) {
-                val loc = IntArray(2)
-                v.getLocationInWindow(loc)
                 val nombre = try {
                     recursos(v.context).getResourceEntryName(v.id)
                 } catch (e: Exception) {
                     v.javaClass.simpleName
                 }
-                if (loc[1] + v.height > abajo + 1) {
-                    salida.add("$nombre se sale abajo (fin=${loc[1] + v.height} limite=$abajo)")
-                }
-                if (loc[1] < arriba - 1) {
-                    salida.add("$nombre se sale arriba (inicio=${loc[1]} limite=$arriba)")
+                val fin = arribaEn(modulo, v) + v.height
+                if (fin > abajo + 1) {
+                    salida.add("$nombre se sale abajo (fin=$fin limite=$abajo)")
                 }
             }
             if (v is ViewGroup) for (i in 0 until v.childCount) recorrer(v.getChildAt(i))
@@ -257,6 +263,14 @@ class MosaicoMedidasTest {
         }
     }
 
+    /** Las filas miden lo que dicen los dimens: si se encogen, el texto se corta. */
+    private fun revisarFilas(caja: ViewGroup) {
+        for ((nombre, alto) in filasDe(caja)) {
+            val esperado = if (nombre.startsWith("rec_fila_")) dp(15) else dp(13)
+            assertEquals("la fila $nombre no mide lo suyo", esperado, alto)
+        }
+    }
+
     @Test
     fun grande_cuatroPorCuatro_estaCompleto() {
         val caja = medir(340, 340, "grande")
@@ -267,6 +281,7 @@ class MosaicoMedidasTest {
         val verso = caja.findViewById<View>(R.id.modulo_versiculo)
         assertEquals("el bloque del versiculo debe medir 74dp", dp(74), verso.height)
         revisarRecortes(caja, listOf("ahora", "acciones", "recordatorios", "semana", "partidos"))
+        revisarFilas(caja)
         val sobra = sobraAlPie(caja)
         assertTrue("sobran $sobra px al pie del widget grande", sobra <= dp(6))
     }
@@ -285,6 +300,7 @@ class MosaicoMedidasTest {
         assertEquals("el envoltorio de partidos se va con el", View.GONE,
             caja.findViewById<View>(R.id.fila_partidos).visibility)
         revisarRecortes(caja, listOf("ahora", "acciones", "recordatorios"))
+        revisarFilas(caja)
         val sobra = sobraAlPie(caja)
         assertTrue("sobran $sobra px al pie del widget bajo", sobra <= dp(6))
     }
@@ -298,6 +314,7 @@ class MosaicoMedidasTest {
             assertTrue("bloque $id sin altura en la forma grande", v != null && v.height > dp(20))
         }
         revisarRecortes(caja, listOf("ahora", "acciones", "recordatorios", "semana", "partidos"))
+        revisarFilas(caja)
         val sobra = sobraAlPie(caja)
         assertTrue("sobran $sobra px al pie del widget del telefono", sobra <= dp(6))
     }

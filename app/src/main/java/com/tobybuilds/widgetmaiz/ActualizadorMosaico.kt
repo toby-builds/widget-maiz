@@ -50,21 +50,23 @@ object ActualizadorMosaico {
     private val idsRecBarra = intArrayOf(
         R.id.rec_barra_0, R.id.rec_barra_1, R.id.rec_barra_2, R.id.rec_barra_3
     )
+    // Intercalado por filas: 0 y 3 son la primera fila (izquierda y derecha),
+    // 1 y 4 la segunda, 2 y 5 la tercera. Asi se llenan las dos columnas parejas.
     private val idsPartidoFila = intArrayOf(
-        R.id.partido_fila_0, R.id.partido_fila_1, R.id.partido_fila_2,
-        R.id.partido_fila_3, R.id.partido_fila_4, R.id.partido_fila_5
+        R.id.partido_fila_0, R.id.partido_fila_3, R.id.partido_fila_1,
+        R.id.partido_fila_4, R.id.partido_fila_2, R.id.partido_fila_5
     )
     private val idsPartidoEmoji = intArrayOf(
-        R.id.partido_emoji_0, R.id.partido_emoji_1, R.id.partido_emoji_2,
-        R.id.partido_emoji_3, R.id.partido_emoji_4, R.id.partido_emoji_5
+        R.id.partido_emoji_0, R.id.partido_emoji_3, R.id.partido_emoji_1,
+        R.id.partido_emoji_4, R.id.partido_emoji_2, R.id.partido_emoji_5
     )
     private val idsPartidoTitulo = intArrayOf(
-        R.id.partido_titulo_0, R.id.partido_titulo_1, R.id.partido_titulo_2,
-        R.id.partido_titulo_3, R.id.partido_titulo_4, R.id.partido_titulo_5
+        R.id.partido_titulo_0, R.id.partido_titulo_3, R.id.partido_titulo_1,
+        R.id.partido_titulo_4, R.id.partido_titulo_2, R.id.partido_titulo_5
     )
     private val idsPartidoHora = intArrayOf(
-        R.id.partido_hora_0, R.id.partido_hora_1, R.id.partido_hora_2,
-        R.id.partido_hora_3, R.id.partido_hora_4, R.id.partido_hora_5
+        R.id.partido_hora_0, R.id.partido_hora_3, R.id.partido_hora_1,
+        R.id.partido_hora_4, R.id.partido_hora_2, R.id.partido_hora_5
     )
     private val idsDiaCelda = intArrayOf(
         R.id.dia_celda_0, R.id.dia_celda_1, R.id.dia_celda_2, R.id.dia_celda_3,
@@ -131,7 +133,8 @@ object ActualizadorMosaico {
     private const val PESO_MEDIA = 11
     private const val PESO_PARTIDOS = 10
     private const val RELLENO_Y_ROTULO = 23      // 6+6 de relleno y 11 del rotulo
-    private const val ALTO_RENGLON = 14          // un renglon de texto de 10sp
+    private const val ALTO_RENGLON_REC = 15       // alto fijo de una fila de recordatorio
+    private const val ALTO_RENGLON_PARTIDO = 13   // alto fijo de una fila de partido
     private const val ALTO_HORA = 26
     private const val ALTO_LINEA = 13
 
@@ -144,13 +147,17 @@ object ActualizadorMosaico {
         return altoRepartido(forma) * peso / total
     }
 
-    // Cuantas filas de recordatorios caben sin que se pisen.
+    // Cuantas filas de recordatorios caben sin que se pisen. Las filas miden
+    // siempre lo mismo (mosaico_alto_fila_rec), asi que nunca se recortan.
     private fun filasRecordatorios(forma: Forma): Int =
-        ((altoDeFila(forma, PESO_MEDIA) - RELLENO_Y_ROTULO) / ALTO_RENGLON).coerceIn(1, 4)
+        ((altoDeFila(forma, PESO_MEDIA) - RELLENO_Y_ROTULO) / ALTO_RENGLON_REC).coerceIn(1, 4)
 
-    // Cuantos partidos caben, en dos columnas.
-    private fun filasPartidos(forma: Forma): Int =
-        (((altoDeFila(forma, PESO_PARTIDOS) - RELLENO_Y_ROTULO) / ALTO_RENGLON) * 2).coerceIn(2, 6)
+    // Cuantos partidos caben, en dos columnas parejas.
+    private fun filasPartidos(forma: Forma): Int {
+        val porColumna = ((altoDeFila(forma, PESO_PARTIDOS) - RELLENO_Y_ROTULO) / ALTO_RENGLON_PARTIDO)
+            .coerceIn(1, 3)
+        return porColumna * 2
+    }
 
     // Cuantas lineas caben debajo de la hora en AHORA: 1 la hora, 2 el clima,
     // 3 el proximo, 4 la ciudad con maxima y minima.
