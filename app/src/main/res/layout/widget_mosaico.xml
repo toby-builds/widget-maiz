@@ -66,23 +66,19 @@
                     android:layout_height="wrap_content"
                     android:gravity="bottom"
                     android:orientation="horizontal">
-                    <TextClock
+                    <TextView
                         android:id="@+id/hora_grande"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:format12Hour="h:mm"
-                        android:format24Hour="H:mm"
                         android:textColor="@color/texto_oscuro"
                         android:textSize="@dimen/mosaico_hora_grande"
                         android:textStyle="bold" />
-                    <TextClock
+                    <TextView
                         android:id="@+id/hora_meridiano"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="3dp"
                         android:layout_marginBottom="3dp"
-                        android:format12Hour="a"
-                        android:format24Hour=""
                         android:textColor="@color/texto_oscuro"
                         android:textSize="@dimen/mosaico_texto_chico" />
                 </LinearLayout>

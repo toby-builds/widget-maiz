@@ -6,7 +6,6 @@ import android.graphics.Color
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.TextClock
 import android.widget.TextView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -66,41 +65,6 @@ class MosaicoMedidasTest {
         )
     }
 
-    /**
-     * El TextClock no se dibuja fuera del telefono (ni con formato fijo), asi que
-     * para la captura lo cambio por un TextView con la misma letra, tamano y color.
-     * El widget sigue usando su reloj: esto es solo para la foto.
-     */
-    private fun ponerHora(raiz: ViewGroup) {
-        fun recorrer(grupo: ViewGroup) {
-            var i = 0
-            while (i < grupo.childCount) {
-                val hijo = grupo.getChildAt(i)
-                if (hijo is TextClock) {
-                    val nombre = try {
-                        recursos(hijo.context).getResourceEntryName(hijo.id)
-                    } catch (e: Exception) {
-                        ""
-                    }
-                    val reloj = TextView(hijo.context)
-                    reloj.text = if (nombre.contains("meridiano")) "a. m." else "8:49"
-                    reloj.setTextColor(hijo.currentTextColor)
-                    reloj.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, hijo.textSize)
-                    reloj.typeface = hijo.typeface
-                    reloj.gravity = hijo.gravity
-                    reloj.layoutParams = hijo.layoutParams
-                    grupo.removeViewAt(i)
-                    grupo.addView(reloj, i)
-                    i++
-                    continue
-                }
-                if (hijo is ViewGroup) recorrer(hijo)
-                i++
-            }
-        }
-        recorrer(raiz)
-    }
-
     private fun medir(ancho: Int, alto: Int, nombre: String): ViewGroup {
         val contexto = org.robolectric.RuntimeEnvironment.getApplication()
         val preferencias = PreferenciasWidgetMaiz(contexto).apply {
@@ -124,12 +88,6 @@ class MosaicoMedidasTest {
         )
         val w = dp(ancho)
         val h = dp(alto)
-        caja.measure(
-            View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)
-        )
-        caja.layout(0, 0, w, h)
-        ponerHora(caja)
         caja.measure(
             View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)
@@ -163,6 +121,8 @@ class MosaicoMedidasTest {
             lineas.append(String.format("  %-14s alto=%4d px  visibilidad=%d%n", etiqueta, altoPx, vis))
         }
         lineas.append("  alto de la caja = ${caja.height} px\n")
+        val hora = caja.findViewById<View>(R.id.hora_grande) as? TextView
+        lineas.append("  hora pintada = \"${hora?.text}\"  alto=${hora?.height} px\n")
 
         // hueco al pie: lo que ocupan los hijos visibles de la tarjeta contra su alto util
         val tarjeta = caja.findViewById<ViewGroup>(R.id.tarjeta)
@@ -291,6 +251,20 @@ class MosaicoMedidasTest {
         }
     }
 
+    /**
+     * La hora tiene que estar pintada de verdad por el widget. Si algun dia vuelve
+     * a quedar vacia (como el 2 de enero de 2027 con el TextClock), esto se pone rojo.
+     */
+    private fun revisarHora(caja: ViewGroup) {
+        val hora = caja.findViewById<View>(R.id.hora_grande) as? TextView
+        assertTrue("no hay vista de la hora", hora != null)
+        val texto = hora?.text?.toString().orEmpty()
+        assertTrue("la hora esta vacia", texto.isNotEmpty())
+        assertTrue("la hora no parece una hora: \"$texto\"", Regex("^\\d{1,2}:\\d{2}$").matches(texto))
+        val meridiano = caja.findViewById<View>(R.id.hora_meridiano) as? TextView
+        assertTrue("falta el a. m. / p. m.", meridiano?.text?.toString().orEmpty().isNotEmpty())
+    }
+
     /** Las filas miden lo que dicen los dimens: si se encogen, el texto se corta. */
     private fun revisarFilas(caja: ViewGroup) {
         for ((nombre, alto) in filasDe(caja)) {
@@ -310,6 +284,7 @@ class MosaicoMedidasTest {
         assertEquals("el bloque del versiculo debe medir 74dp", dp(74), verso.height)
         revisarRecortes(caja, listOf("ahora", "acciones", "recordatorios", "semana", "partidos"))
         revisarFilas(caja)
+        revisarHora(caja)
         val sobra = sobraAlPie(caja)
         assertTrue("sobran $sobra px al pie del widget grande", sobra <= dp(6))
     }
@@ -329,6 +304,7 @@ class MosaicoMedidasTest {
             caja.findViewById<View>(R.id.fila_partidos).visibility)
         revisarRecortes(caja, listOf("ahora", "acciones", "recordatorios"))
         revisarFilas(caja)
+        revisarHora(caja)
         val sobra = sobraAlPie(caja)
         assertTrue("sobran $sobra px al pie del widget bajo", sobra <= dp(6))
     }
@@ -343,6 +319,7 @@ class MosaicoMedidasTest {
         }
         revisarRecortes(caja, listOf("ahora", "acciones", "recordatorios", "semana", "partidos"))
         revisarFilas(caja)
+        revisarHora(caja)
         val sobra = sobraAlPie(caja)
         assertTrue("sobran $sobra px al pie del widget del telefono", sobra <= dp(6))
     }

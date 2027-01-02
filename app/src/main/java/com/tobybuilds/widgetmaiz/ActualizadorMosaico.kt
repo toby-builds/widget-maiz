@@ -135,9 +135,9 @@ object ActualizadorMosaico {
     private const val RELLENO_Y_ROTULO = 23      // 6+6 de relleno y 11 del rotulo
     private const val ALTO_RENGLON_REC = 15       // alto fijo de una fila de recordatorio
     private const val ALTO_RENGLON_PARTIDO = 13   // alto fijo de una fila de partido
-    private const val ALTO_HORA = 26
+    private const val ALTO_HORA = 30
     private const val ALTO_BOTON = 32
-    private const val ALTO_LINEA = 13
+    private const val ALTO_LINEA = 15
 
     private fun altoRepartido(forma: Forma): Int =
         if (forma.grande) {
@@ -255,6 +255,15 @@ object ActualizadorMosaico {
         vistas.setTextColor(R.id.texto_fecha, colorTexto)
         vistas.setTextViewText(R.id.texto_restante, restanteDelDia(contexto))
         vistas.setTextColor(R.id.texto_restante, colorGris)
+
+        // La hora la pinta el codigo, no el TextClock: dentro del widget el reloj
+        // del sistema no dibujaba nada (2 de enero de 2027, en el telefono de Toby
+        // quedaba el hueco vacio). El proveedor refresca cada minuto.
+        val reloj = Date()
+        vistas.setTextViewText(R.id.hora_grande, SimpleDateFormat("h:mm", Locale("es", "ES")).format(reloj))
+        vistas.setTextColor(R.id.hora_grande, colorTexto)
+        vistas.setTextViewText(R.id.hora_meridiano, SimpleDateFormat("a", Locale("es", "ES")).format(reloj))
+        vistas.setTextColor(R.id.hora_meridiano, colorTexto)
 
         // modulo AHORA
         val ahora = System.currentTimeMillis()

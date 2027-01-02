@@ -1,5 +1,7 @@
 package com.tobybuilds.widgetmaiz
 
+import android.app.AlarmManager
+import android.app.PendingIntent
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
@@ -11,6 +13,10 @@ import java.util.concurrent.Executors
  * widget de columnas; solo cambia como se pinta.
  */
 class ProveedorWidgetMosaico : AppWidgetProvider() {
+
+    private companion object {
+        const val CODIGO_ALARMA_MINUTO = 4711
+    }
 
     private val ejecutor = Executors.newSingleThreadExecutor()
 
@@ -73,6 +79,29 @@ class ProveedorWidgetMosaico : AppWidgetProvider() {
             ActualizadorMosaico.actualizarTodos(contexto)
         } catch (t: Throwable) {
             Log.e("WidgetMaizMosaico", "Fallo el refresco del mosaico", t)
+        }
+        programarProximoMinuto(contexto)
+    }
+
+    // La hora del bloque AHORA la pinta el codigo, asi que hay que repintar en cada
+    // minuto: si no, se queda con la hora del ultimo refresco (2 de enero de 2027).
+    private fun programarProximoMinuto(contexto: Context) {
+        try {
+            val gestor = contexto.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+            val ahora = System.currentTimeMillis()
+            val proximo = ahora - ahora % 60_000L + 60_000L + 500L
+            val intent = Intent(contexto, ProveedorWidgetMosaico::class.java).apply {
+                action = ConstantesWidgetMaiz.ACCION_ALARMA_CAMBIO
+            }
+            val pendiente = PendingIntent.getBroadcast(
+                contexto,
+                CODIGO_ALARMA_MINUTO,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            gestor.set(AlarmManager.RTC, proximo, pendiente)
+        } catch (t: Throwable) {
+            Log.e("WidgetMaizMosaico", "No pude programar el minuto", t)
         }
     }
 }
