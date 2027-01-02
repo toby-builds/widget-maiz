@@ -1,0 +1,26 @@
+telefono 340x410 dp  (breve=false grande=true)
+  cabecera       alto=  32 px  visibilidad=0
+  ahora          alto= 187 px  visibilidad=0
+  acciones       alto= 187 px  visibilidad=0
+  recordatorios  alto= 172 px  visibilidad=0
+  semana         alto= 172 px  visibilidad=0
+  partidos       alto= 157 px  visibilidad=0
+  versiculo      alto= 148 px  visibilidad=0
+  alto de la caja = 820 px
+  hora pintada = "2:12"  alto=57 px
+  hijo sin-id                 alto=  32 px  margen=  0
+  hijo fila_arriba            alto= 187 px  margen= 10
+  hijo fila_media             alto= 172 px  margen= 10
+  hijo fila_partidos          alto= 157 px  margen= 10
+  hijo fila_versiculo         alto= 148 px  margen= 10
+  tarjeta util=736 px  hijos=736 px  sobra=0 px
+  fila rec_fila_0   alto= 30 px
+  fila rec_fila_1   alto= 30 px
+  fila rec_fila_2   alto= 30 px
+  fila rec_fila_3   alto= 30 px
+  fila partido_fila_0 alto= 26 px
+  fila partido_fila_1 alto= 26 px
+  fila partido_fila_2 alto= 26 px
+  fila partido_fila_3 alto= 26 px
+  fila partido_fila_4 alto= 26 px
+  fila partido_fila_5 alto= 26 px

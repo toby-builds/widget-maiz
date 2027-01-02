@@ -1,0 +1,16 @@
+baja 340x190 dp  (breve=false grande=false)
+  cabecera       alto=  32 px  visibilidad=0
+  ahora          alto= 127 px  visibilidad=0
+  acciones       alto= 127 px  visibilidad=0
+  recordatorios  alto= 117 px  visibilidad=0
+  semana         alto=   0 px  visibilidad=8
+  partidos       alto=   0 px  visibilidad=8
+  versiculo      alto=   0 px  visibilidad=8
+  alto de la caja = 380 px
+  hora pintada = "2:12"  alto=57 px
+  hijo sin-id                 alto=  32 px  margen=  0
+  hijo fila_arriba            alto= 127 px  margen= 10
+  hijo fila_media             alto= 117 px  margen= 10
+  tarjeta util=296 px  hijos=296 px  sobra=0 px
+  fila rec_fila_0   alto= 30 px
+  fila rec_fila_1   alto= 30 px
