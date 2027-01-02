@@ -11,8 +11,8 @@ android {
         applicationId = "com.tobybuilds.widgetmaiz"
         minSdk = 26
         targetSdk = 35
-        versionCode = 22
-        versionName = "1.1.16"
+        versionCode = 23
+        versionName = "1.1.17"
     }
 
     buildTypes {
@@ -25,6 +25,10 @@ android {
                 keyPassword = System.getenv("SIGNING_KEY_PASSWORD") ?: System.getenv("SIGNING_STORE_PASSWORD")
             }
         }
+    }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
     }
 
     compileOptions {
@@ -40,4 +44,6 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.work:work-runtime-ktx:2.10.0")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.13")
 }

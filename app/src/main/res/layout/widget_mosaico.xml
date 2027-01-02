@@ -870,8 +870,7 @@
         <FrameLayout
             android:id="@+id/modulo_versiculo"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="@dimen/mosaico_alto_versiculo"
+            android:layout_height="@dimen/mosaico_alto_versiculo"
             android:background="@drawable/velo_versiculo"
             android:clipToOutline="true">
             <ImageView

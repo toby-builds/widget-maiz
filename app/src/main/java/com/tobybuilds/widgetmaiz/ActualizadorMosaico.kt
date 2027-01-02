@@ -289,7 +289,9 @@ object ActualizadorMosaico {
         if (!forma.grande) {
             vistas.setViewVisibility(R.id.modulo_semana, View.GONE)
             vistas.setViewVisibility(R.id.modulo_partidos, View.GONE)
-            pintarVersiculo(contexto, vistas, colorAmbar)
+            // Con poco alto el versiculo se va: el que se achica es el, nunca los demas
+            // bloques (2 de enero de 2027, la 1.1.16 los dejo sin altura).
+            vistas.setViewVisibility(R.id.modulo_versiculo, View.GONE)
             return vistas
         }
 

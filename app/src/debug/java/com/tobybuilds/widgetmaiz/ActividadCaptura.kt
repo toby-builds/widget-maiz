@@ -53,8 +53,9 @@ class ActividadCaptura : Activity() {
         }
 
         val mosaicos = listOf(
-            Triple(340, 340, "mosaico · grande"),
-            Triple(340, 250, "mosaico · mediano"),
+            Triple(340, 340, "mosaico · grande (4x4)"),
+            Triple(340, 250, "mosaico · 4x3"),
+            Triple(340, 190, "mosaico · 4x2"),
             Triple(340, 140, "mosaico · breve")
         )
         for ((ancho, alto, etiqueta) in mosaicos) {
