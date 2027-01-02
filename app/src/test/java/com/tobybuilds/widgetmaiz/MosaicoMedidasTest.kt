@@ -73,7 +73,11 @@ class MosaicoMedidasTest {
             } catch (e: Exception) {
                 ""
             }
-            v.text = if (nombre.contains("meridiano")) "a. m." else "8:49"
+            // TextClock arma su texto con el formato; un formato literal lo fija
+            // para la captura (fuera del telefono el reloj no corre).
+            val fijo = if (nombre.contains("meridiano")) "'a. m.'" else "'8:49'"
+            v.format12Hour = fijo
+            v.format24Hour = fijo
         }
         if (v is ViewGroup) for (i in 0 until v.childCount) ponerHora(v.getChildAt(i))
     }

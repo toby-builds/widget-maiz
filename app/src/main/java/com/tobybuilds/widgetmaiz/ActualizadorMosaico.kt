@@ -140,8 +140,12 @@ object ActualizadorMosaico {
     private const val ALTO_LINEA = 13
 
     private fun altoRepartido(forma: Forma): Int =
-        forma.alto - ALTO_NO_UTIL - ALTO_CABECERA -
-            if (forma.grande) ALTO_MARCO_VERSICULO else 0
+        if (forma.grande) {
+            forma.alto - ALTO_NO_UTIL - ALTO_CABECERA - ALTO_MARCO_VERSICULO
+        } else {
+            // sin partidos ni versiculo solo quedan dos huecos
+            forma.alto - (ALTO_NO_UTIL - 5) - ALTO_CABECERA
+        }
 
     private fun altoDeFila(forma: Forma, peso: Int): Int {
         val total = PESO_ARRIBA + PESO_MEDIA + if (forma.grande) PESO_PARTIDOS else 0
