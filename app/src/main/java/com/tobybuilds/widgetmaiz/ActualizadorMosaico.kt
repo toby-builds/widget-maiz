@@ -122,16 +122,51 @@ object ActualizadorMosaico {
         else -> Forma(breve = false, grande = false, alto = alto)
     }
 
-    // Cuantas filas caben sin que se pisen, segun el alto real.
-    private fun filasRecordatorios(alto: Int): Int = when {
-        alto >= 320 -> 3
-        alto >= 250 -> 4
-        else -> 2
+    // Reparto de alto del mosaico: las mismas cuentas que widget_mosaico.xml.
+    // Con esto se decide que cabe en cada bloque, para no cortar texto ni dejar huecos.
+    private const val ALTO_NO_UTIL = 57          // margen 12x2 + relleno 9x2 + 3 huecos de 5
+    private const val ALTO_CABECERA = 16
+    private const val ALTO_MARCO_VERSICULO = 79  // 74 del bloque + 5 de margen
+    private const val PESO_ARRIBA = 12
+    private const val PESO_MEDIA = 11
+    private const val PESO_PARTIDOS = 10
+    private const val RELLENO_Y_ROTULO = 23      // 6+6 de relleno y 11 del rotulo
+    private const val ALTO_RENGLON = 14          // un renglon de texto de 10sp
+    private const val ALTO_HORA = 26
+    private const val ALTO_LINEA = 13
+
+    private fun altoRepartido(forma: Forma): Int =
+        forma.alto - ALTO_NO_UTIL - ALTO_CABECERA -
+            if (forma.grande) ALTO_MARCO_VERSICULO else 0
+
+    private fun altoDeFila(forma: Forma, peso: Int): Int {
+        val total = PESO_ARRIBA + PESO_MEDIA + if (forma.grande) PESO_PARTIDOS else 0
+        return altoRepartido(forma) * peso / total
     }
 
-    private fun filasPartidos(alto: Int): Int = when {
-        alto >= 320 -> 4
-        else -> 2
+    // Cuantas filas de recordatorios caben sin que se pisen.
+    private fun filasRecordatorios(forma: Forma): Int =
+        ((altoDeFila(forma, PESO_MEDIA) - RELLENO_Y_ROTULO) / ALTO_RENGLON).coerceIn(1, 4)
+
+    // Cuantos partidos caben, en dos columnas.
+    private fun filasPartidos(forma: Forma): Int =
+        (((altoDeFila(forma, PESO_PARTIDOS) - RELLENO_Y_ROTULO) / ALTO_RENGLON) * 2).coerceIn(2, 6)
+
+    // Cuantas lineas caben debajo de la hora en AHORA: 1 la hora, 2 el clima,
+    // 3 el proximo, 4 la ciudad con maxima y minima.
+    private fun lineasAhora(forma: Forma): Int {
+        var libre = altoDeFila(forma, PESO_ARRIBA) - RELLENO_Y_ROTULO - ALTO_HORA
+        var lineas = 1
+        if (libre >= ALTO_LINEA) {
+            lineas = 2
+            libre -= ALTO_LINEA
+        }
+        if (libre >= ALTO_LINEA) {
+            lineas = 3
+            libre -= ALTO_LINEA
+        }
+        if (libre >= ALTO_LINEA) lineas = 4
+        return lineas
     }
 
     private fun hora(millis: Long): String =
@@ -241,6 +276,14 @@ object ActualizadorMosaico {
         }
         vistas.setTextViewText(R.id.proximo_mosaico, textoProximo)
         vistas.setTextColor(R.id.proximo_mosaico, colorGris)
+        // Lo que no cabe se esconde, no se corta (2 de enero de 2027). La forma
+        // breve tiene su propio dibujo y no se toca.
+        if (!forma.breve) {
+            val lineas = lineasAhora(forma)
+            vistas.setViewVisibility(R.id.clima_mosaico, if (lineas >= 2) View.VISIBLE else View.GONE)
+            vistas.setViewVisibility(R.id.proximo_mosaico, if (lineas >= 3) View.VISIBLE else View.GONE)
+            vistas.setViewVisibility(R.id.clima_detalle, if (lineas >= 4) View.VISIBLE else View.GONE)
+        }
 
         if (forma.breve) return vistas
 
@@ -268,7 +311,7 @@ object ActualizadorMosaico {
         } else {
             vistas.setViewVisibility(R.id.modulo_recordatorios, View.VISIBLE)
         }
-        val topeRecordatorios = filasRecordatorios(forma.alto)
+        val topeRecordatorios = filasRecordatorios(forma)
         for (indice in idsRecFila.indices) {
             if (indice < recordatorios.size && indice < topeRecordatorios) {
                 val item = recordatorios[indice]
@@ -304,7 +347,7 @@ object ActualizadorMosaico {
             vistas.setViewVisibility(R.id.fila_partidos, View.GONE)
         } else {
             vistas.setViewVisibility(R.id.fila_partidos, View.VISIBLE)
-            pintarPartidos(contexto, vistas, datos, colorTexto, colorGris, filasPartidos(forma.alto))
+            pintarPartidos(contexto, vistas, datos, colorTexto, colorGris, filasPartidos(forma))
         }
         vistas.setViewVisibility(R.id.fila_versiculo, View.VISIBLE)
         pintarVersiculo(contexto, vistas, colorAmbar)

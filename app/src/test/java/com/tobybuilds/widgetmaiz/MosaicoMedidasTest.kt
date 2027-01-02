@@ -241,6 +241,22 @@ class MosaicoMedidasTest {
         return tarjeta.height - tarjeta.paddingTop - tarjeta.paddingBottom - suma
     }
 
+    private fun revisarRecortes(caja: ViewGroup, etiquetas: List<String>) {
+        for (etiqueta in etiquetas) {
+            val id = when (etiqueta) {
+                "ahora" -> R.id.modulo_ahora
+                "acciones" -> R.id.modulo_acciones
+                "recordatorios" -> R.id.modulo_recordatorios
+                "semana" -> R.id.modulo_semana
+                else -> R.id.modulo_partidos
+            }
+            val modulo = caja.findViewById<View>(id)
+            if (modulo == null || modulo.visibility != View.VISIBLE) continue
+            val malos = recortes(modulo)
+            assertTrue("en $etiqueta se corta: $malos", malos.isEmpty())
+        }
+    }
+
     @Test
     fun grande_cuatroPorCuatro_estaCompleto() {
         val caja = medir(340, 340, "grande")
@@ -250,21 +266,7 @@ class MosaicoMedidasTest {
         }
         val verso = caja.findViewById<View>(R.id.modulo_versiculo)
         assertEquals("el bloque del versiculo debe medir 74dp", dp(74), verso.height)
-        // nada cortado
-        for (etiqueta in listOf("ahora", "acciones", "recordatorios", "semana", "partidos")) {
-            val modulo = caja.findViewById<View>(
-                when (etiqueta) {
-                    "ahora" -> R.id.modulo_ahora
-                    "acciones" -> R.id.modulo_acciones
-                    "recordatorios" -> R.id.modulo_recordatorios
-                    "semana" -> R.id.modulo_semana
-                    else -> R.id.modulo_partidos
-                }
-            )
-            val malos = recortes(modulo)
-            assertTrue("en $etiqueta se corta: $malos", malos.isEmpty())
-        }
-        // el alto se llena: no queda un tercio vacio al pie
+        revisarRecortes(caja, listOf("ahora", "acciones", "recordatorios", "semana", "partidos"))
         val sobra = sobraAlPie(caja)
         assertTrue("sobran $sobra px al pie del widget grande", sobra <= dp(6))
     }
@@ -276,26 +278,27 @@ class MosaicoMedidasTest {
             val v = caja.findViewById<View>(id)
             assertTrue("bloque $id sin altura en la forma baja", v != null && v.height > dp(20))
         }
-        val verso = caja.findViewById<View>(R.id.modulo_versiculo)
-        assertEquals("con poco alto el versiculo se esconde", View.GONE, verso.visibility)
-        // el envoltorio del versiculo no puede quedar ocupando alto
-        val filaVerso = caja.findViewById<View>(R.id.fila_versiculo)
-        assertEquals("el envoltorio del versiculo se va con el", View.GONE, filaVerso.visibility)
-        val filaPartidos = caja.findViewById<View>(R.id.fila_partidos)
-        assertEquals("el envoltorio de partidos se va con el", View.GONE, filaPartidos.visibility)
-        // nada cortado
-        for (etiqueta in listOf("ahora", "acciones", "recordatorios")) {
-            val modulo = caja.findViewById<View>(
-                when (etiqueta) {
-                    "ahora" -> R.id.modulo_ahora
-                    "acciones" -> R.id.modulo_acciones
-                    else -> R.id.modulo_recordatorios
-                }
-            )
-            val malos = recortes(modulo)
-            assertTrue("en $etiqueta se corta: $malos", malos.isEmpty())
-        }
+        assertEquals("con poco alto el versiculo se esconde", View.GONE,
+            caja.findViewById<View>(R.id.modulo_versiculo).visibility)
+        assertEquals("el envoltorio del versiculo se va con el", View.GONE,
+            caja.findViewById<View>(R.id.fila_versiculo).visibility)
+        assertEquals("el envoltorio de partidos se va con el", View.GONE,
+            caja.findViewById<View>(R.id.fila_partidos).visibility)
+        revisarRecortes(caja, listOf("ahora", "acciones", "recordatorios"))
         val sobra = sobraAlPie(caja)
         assertTrue("sobran $sobra px al pie del widget bajo", sobra <= dp(6))
+    }
+
+    /** El 4x4 del telefono: su captura mide 453x550 px, o sea 340x410 dp. */
+    @Test
+    fun telefono_cuatroPorCuatro_comoElAprobado() {
+        val caja = medir(340, 410, "telefono")
+        for (id in listOf(R.id.modulo_ahora, R.id.modulo_acciones, R.id.modulo_recordatorios, R.id.modulo_semana, R.id.modulo_partidos, R.id.modulo_versiculo)) {
+            val v = caja.findViewById<View>(id)
+            assertTrue("bloque $id sin altura en la forma grande", v != null && v.height > dp(20))
+        }
+        revisarRecortes(caja, listOf("ahora", "acciones", "recordatorios", "semana", "partidos"))
+        val sobra = sobraAlPie(caja)
+        assertTrue("sobran $sobra px al pie del widget del telefono", sobra <= dp(6))
     }
 }
