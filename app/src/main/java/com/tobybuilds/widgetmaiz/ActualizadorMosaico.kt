@@ -136,6 +136,7 @@ object ActualizadorMosaico {
     private const val ALTO_RENGLON_REC = 15       // alto fijo de una fila de recordatorio
     private const val ALTO_RENGLON_PARTIDO = 13   // alto fijo de una fila de partido
     private const val ALTO_HORA = 26
+    private const val ALTO_BOTON = 32
     private const val ALTO_LINEA = 13
 
     private fun altoRepartido(forma: Forma): Int =
@@ -294,8 +295,8 @@ object ActualizadorMosaico {
 
         if (forma.breve) return vistas
 
-        // acciones rapidas: con poco alto, solo Hecho y Nuevo
-        if (forma.alto < 270) {
+        // acciones rapidas: la segunda fila de botones solo si cabe entera
+        if (altoDeFila(forma, PESO_ARRIBA) - RELLENO_Y_ROTULO < 2 * ALTO_BOTON) {
             vistas.setViewVisibility(R.id.acciones_segunda_fila, View.GONE)
         } else {
             vistas.setViewVisibility(R.id.acciones_segunda_fila, View.VISIBLE)
