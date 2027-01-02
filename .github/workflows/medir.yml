@@ -45,14 +45,17 @@ jobs:
         id: medir
         continue-on-error: true
         run: |
-          set -uo pipefail
+          set +e
           mkdir -p evidencia
           gradle --no-daemon :app:testDebugUnitTest --tests '*MosaicoMedidasTest*' > medir.log 2>&1
-          echo "resultado: $?" | tee evidencia/resultado.txt
-          cp -f app/build/evidencia/*.png evidencia/ 2>/dev/null || true
-          cp -f app/build/evidencia/*.txt evidencia/ 2>/dev/null || true
-          tail -80 medir.log > evidencia/log.txt || true
+          CODIGO=$?
+          echo "resultado: $CODIGO" | tee evidencia/resultado.txt
+          cp -f app/build/evidencia/*.png evidencia/ 2>/dev/null
+          cp -f app/build/evidencia/*.txt evidencia/ 2>/dev/null
+          cp -f app/build/test-results/testDebugUnitTest/*.xml evidencia/ 2>/dev/null
+          cp -f medir.log evidencia/log.txt 2>/dev/null
           ls -la evidencia
+          exit 0
 
       - name: Guardar la evidencia
         if: always()
@@ -66,5 +69,5 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git config user.name "actions"
           git add -A
-          git commit -q -m "medidas del mosaico ${GITHUB_RUN_NUMBER}" || true
+          git commit -q --allow-empty -m "medidas del mosaico ${GITHUB_RUN_NUMBER}" || true
           git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/evidencia
