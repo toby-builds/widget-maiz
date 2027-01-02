@@ -124,14 +124,13 @@ object ActualizadorMosaico {
 
     // Cuantas filas caben sin que se pisen, segun el alto real.
     private fun filasRecordatorios(alto: Int): Int = when {
-        alto >= 320 -> 4
-        alto >= 270 -> 3
+        alto >= 320 -> 3
+        alto >= 250 -> 4
         else -> 2
     }
 
     private fun filasPartidos(alto: Int): Int = when {
-        alto >= 320 -> 6
-        alto >= 270 -> 4
+        alto >= 320 -> 4
         else -> 2
     }
 
@@ -292,6 +291,10 @@ object ActualizadorMosaico {
             // Con poco alto el versiculo se va: el que se achica es el, nunca los demas
             // bloques (2 de enero de 2027, la 1.1.16 los dejo sin altura).
             vistas.setViewVisibility(R.id.modulo_versiculo, View.GONE)
+            // Los envoltorios tambien se van: si quedan, el peso 11 y el 10 siguen
+            // repartiendo alto y dejan un hueco negro abajo (2 de enero de 2027).
+            vistas.setViewVisibility(R.id.fila_partidos, View.GONE)
+            vistas.setViewVisibility(R.id.fila_versiculo, View.GONE)
             return vistas
         }
 
@@ -303,6 +306,7 @@ object ActualizadorMosaico {
             vistas.setViewVisibility(R.id.fila_partidos, View.VISIBLE)
             pintarPartidos(contexto, vistas, datos, colorTexto, colorGris, filasPartidos(forma.alto))
         }
+        vistas.setViewVisibility(R.id.fila_versiculo, View.VISIBLE)
         pintarVersiculo(contexto, vistas, colorAmbar)
         return vistas
     }

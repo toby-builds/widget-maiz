@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.TextClock
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -18,7 +19,10 @@ import java.io.File
 /**
  * Mide el mosaico de verdad, sin emulador: infla las mismas RemoteViews que el widget
  * y las mide a la altura grande y a la baja. Deja una captura de cada una en
- * build/evidencia y falla si algun bloque se queda sin altura.
+ * build/evidencia y falla si:
+ *   - un bloque se queda sin altura,
+ *   - el contenido de un bloque se sale por abajo (texto cortado),
+ *   - o sobra alto sin usar (hueco negro al pie del widget).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -61,6 +65,19 @@ class MosaicoMedidasTest {
         )
     }
 
+    /** El TextClock se queda en blanco fuera del telefono; para la captura le pongo hora. */
+    private fun ponerHora(v: View) {
+        if (v is TextClock) {
+            val nombre = try {
+                recursos(v.context).getResourceEntryName(v.id)
+            } catch (e: Exception) {
+                ""
+            }
+            v.text = if (nombre.contains("meridiano")) "a. m." else "8:49"
+        }
+        if (v is ViewGroup) for (i in 0 until v.childCount) ponerHora(v.getChildAt(i))
+    }
+
     private fun medir(ancho: Int, alto: Int, nombre: String): ViewGroup {
         val contexto = org.robolectric.RuntimeEnvironment.getApplication()
         val preferencias = PreferenciasWidgetMaiz(contexto).apply {
@@ -89,6 +106,7 @@ class MosaicoMedidasTest {
             View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)
         )
         caja.layout(0, 0, w, h)
+        ponerHora(caja)
 
         val carpeta = File("build/evidencia").apply { mkdirs() }
         val mapa = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
@@ -117,9 +135,110 @@ class MosaicoMedidasTest {
             lineas.append(String.format("  %-14s alto=%4d px  visibilidad=%d%n", etiqueta, altoPx, vis))
         }
         lineas.append("  alto de la caja = ${caja.height} px\n")
+
+        // hueco al pie: lo que ocupan los hijos visibles de la tarjeta contra su alto util
+        val tarjeta = caja.findViewById<ViewGroup>(R.id.tarjeta)
+        var suma = 0
+        for (i in 0 until tarjeta.childCount) {
+            val hijo = tarjeta.getChildAt(i)
+            if (hijo.visibility != View.VISIBLE) continue
+            val lp = hijo.layoutParams as ViewGroup.MarginLayoutParams
+            suma += hijo.height + lp.topMargin + lp.bottomMargin
+            val nombreHijo = try {
+                recursos(contexto).getResourceEntryName(hijo.id)
+            } catch (e: Exception) {
+                "sin-id"
+            }
+            lineas.append(String.format("  hijo %-22s alto=%4d px  margen=%3d%n",
+                nombreHijo, hijo.height, lp.topMargin))
+        }
+        val util = tarjeta.height - tarjeta.paddingTop - tarjeta.paddingBottom
+        val sobra = util - suma
+        lineas.append("  tarjeta util=$util px  hijos=$suma px  sobra=$sobra px\n")
+
+        // filas y textos que se salen por abajo de su bloque
+        for (etiqueta in listOf("ahora", "acciones", "recordatorios", "semana", "partidos")) {
+            val id = when (etiqueta) {
+                "ahora" -> R.id.modulo_ahora
+                "acciones" -> R.id.modulo_acciones
+                "recordatorios" -> R.id.modulo_recordatorios
+                "semana" -> R.id.modulo_semana
+                else -> R.id.modulo_partidos
+            }
+            val modulo = caja.findViewById<View>(id) ?: continue
+            if (modulo.visibility != View.VISIBLE || modulo.height <= 0) continue
+            for (recorte in recortes(modulo)) lineas.append("  RECORTA $etiqueta: $recorte\n")
+            if (etiqueta == "recordatorios" || etiqueta == "partidos") {
+                for (fila in filasDe(modulo)) {
+                    lineas.append(String.format("  fila %-12s alto=%3d px%n", fila.first, fila.second))
+                }
+            }
+        }
         File(carpeta, "medidas-$nombre.txt").writeText(lineas.toString())
         println(lineas)
         return caja
+    }
+
+    private fun recursos(contexto: android.content.Context) = contexto.resources
+
+    private fun filasDe(modulo: View): List<Pair<String, Int>> {
+        val salida = mutableListOf<Pair<String, Int>>()
+        fun recorrer(v: View) {
+            if (v.visibility != View.VISIBLE || v.height <= 0) return
+            val nombre = try {
+                recursos(v.context).getResourceEntryName(v.id)
+            } catch (e: Exception) {
+                ""
+            }
+            if (nombre.startsWith("rec_fila_") || nombre.startsWith("partido_fila_")) {
+                salida.add(nombre to v.height)
+            }
+            if (v is ViewGroup) for (i in 0 until v.childCount) recorrer(v.getChildAt(i))
+        }
+        recorrer(modulo)
+        return salida
+    }
+
+    /** Nombres de los textos que se salen por arriba o por abajo de su bloque. */
+    private fun recortes(modulo: View): List<String> {
+        val salida = mutableListOf<String>()
+        val locModulo = IntArray(2)
+        modulo.getLocationInWindow(locModulo)
+        val arriba = locModulo[1] + modulo.paddingTop
+        val abajo = locModulo[1] + modulo.height - modulo.paddingBottom
+        fun recorrer(v: View) {
+            if (v.visibility != View.VISIBLE || v.height <= 0) return
+            if (v !== modulo) {
+                val loc = IntArray(2)
+                v.getLocationInWindow(loc)
+                val nombre = try {
+                    recursos(v.context).getResourceEntryName(v.id)
+                } catch (e: Exception) {
+                    v.javaClass.simpleName
+                }
+                if (loc[1] + v.height > abajo + 1) {
+                    salida.add("$nombre se sale abajo (fin=${loc[1] + v.height} limite=$abajo)")
+                }
+                if (loc[1] < arriba - 1) {
+                    salida.add("$nombre se sale arriba (inicio=${loc[1]} limite=$arriba)")
+                }
+            }
+            if (v is ViewGroup) for (i in 0 until v.childCount) recorrer(v.getChildAt(i))
+        }
+        recorrer(modulo)
+        return salida
+    }
+
+    private fun sobraAlPie(caja: ViewGroup): Int {
+        val tarjeta = caja.findViewById<ViewGroup>(R.id.tarjeta)
+        var suma = 0
+        for (i in 0 until tarjeta.childCount) {
+            val hijo = tarjeta.getChildAt(i)
+            if (hijo.visibility != View.VISIBLE) continue
+            val lp = hijo.layoutParams as ViewGroup.MarginLayoutParams
+            suma += hijo.height + lp.topMargin + lp.bottomMargin
+        }
+        return tarjeta.height - tarjeta.paddingTop - tarjeta.paddingBottom - suma
     }
 
     @Test
@@ -131,6 +250,23 @@ class MosaicoMedidasTest {
         }
         val verso = caja.findViewById<View>(R.id.modulo_versiculo)
         assertEquals("el bloque del versiculo debe medir 74dp", dp(74), verso.height)
+        // nada cortado
+        for (etiqueta in listOf("ahora", "acciones", "recordatorios", "semana", "partidos")) {
+            val modulo = caja.findViewById<View>(
+                when (etiqueta) {
+                    "ahora" -> R.id.modulo_ahora
+                    "acciones" -> R.id.modulo_acciones
+                    "recordatorios" -> R.id.modulo_recordatorios
+                    "semana" -> R.id.modulo_semana
+                    else -> R.id.modulo_partidos
+                }
+            )
+            val malos = recortes(modulo)
+            assertTrue("en $etiqueta se corta: $malos", malos.isEmpty())
+        }
+        // el alto se llena: no queda un tercio vacio al pie
+        val sobra = sobraAlPie(caja)
+        assertTrue("sobran $sobra px al pie del widget grande", sobra <= dp(6))
     }
 
     @Test
@@ -142,5 +278,24 @@ class MosaicoMedidasTest {
         }
         val verso = caja.findViewById<View>(R.id.modulo_versiculo)
         assertEquals("con poco alto el versiculo se esconde", View.GONE, verso.visibility)
+        // el envoltorio del versiculo no puede quedar ocupando alto
+        val filaVerso = caja.findViewById<View>(R.id.fila_versiculo)
+        assertEquals("el envoltorio del versiculo se va con el", View.GONE, filaVerso.visibility)
+        val filaPartidos = caja.findViewById<View>(R.id.fila_partidos)
+        assertEquals("el envoltorio de partidos se va con el", View.GONE, filaPartidos.visibility)
+        // nada cortado
+        for (etiqueta in listOf("ahora", "acciones", "recordatorios")) {
+            val modulo = caja.findViewById<View>(
+                when (etiqueta) {
+                    "ahora" -> R.id.modulo_ahora
+                    "acciones" -> R.id.modulo_acciones
+                    else -> R.id.modulo_recordatorios
+                }
+            )
+            val malos = recortes(modulo)
+            assertTrue("en $etiqueta se corta: $malos", malos.isEmpty())
+        }
+        val sobra = sobraAlPie(caja)
+        assertTrue("sobran $sobra px al pie del widget bajo", sobra <= dp(6))
     }
 }

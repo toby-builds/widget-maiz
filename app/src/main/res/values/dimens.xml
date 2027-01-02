@@ -47,7 +47,7 @@
     <dimen name="mosaico_margen">12dp</dimen>
     <dimen name="mosaico_relleno">9dp</dimen>
     <dimen name="mosaico_hueco">5dp</dimen>
-    <dimen name="mosaico_relleno_modulo">8dp</dimen>
+    <dimen name="mosaico_relleno_modulo">6dp</dimen>
     <dimen name="mosaico_alto_cabecera">16dp</dimen>
     <dimen name="mosaico_texto_cabecera">12sp</dimen>
     <dimen name="mosaico_texto_restante">9sp</dimen>

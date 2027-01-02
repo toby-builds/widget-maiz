@@ -36,6 +36,7 @@
                 android:textSize="@dimen/mosaico_texto_restante" />
         </LinearLayout>
         <LinearLayout
+            android:id="@+id/fila_arriba"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_marginTop="@dimen/mosaico_hueco"
@@ -246,6 +247,7 @@
         </LinearLayout>
         </LinearLayout>
         <LinearLayout
+            android:id="@+id/fila_media"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_marginTop="@dimen/mosaico_hueco"
@@ -628,7 +630,7 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_marginTop="@dimen/mosaico_hueco"
-            android:layout_weight="9"
+            android:layout_weight="10"
             android:orientation="vertical">
         <LinearLayout
             android:id="@+id/modulo_partidos"
@@ -863,6 +865,7 @@
         </LinearLayout>
         </LinearLayout>
         <LinearLayout
+            android:id="@+id/fila_versiculo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/mosaico_hueco"
