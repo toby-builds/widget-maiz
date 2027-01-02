@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextClock
+import android.widget.TextView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -65,21 +66,39 @@ class MosaicoMedidasTest {
         )
     }
 
-    /** El TextClock se queda en blanco fuera del telefono; para la captura le pongo hora. */
-    private fun ponerHora(v: View) {
-        if (v is TextClock) {
-            val nombre = try {
-                recursos(v.context).getResourceEntryName(v.id)
-            } catch (e: Exception) {
-                ""
+    /**
+     * El TextClock no se dibuja fuera del telefono (ni con formato fijo), asi que
+     * para la captura lo cambio por un TextView con la misma letra, tamano y color.
+     * El widget sigue usando su reloj: esto es solo para la foto.
+     */
+    private fun ponerHora(raiz: ViewGroup) {
+        fun recorrer(grupo: ViewGroup) {
+            var i = 0
+            while (i < grupo.childCount) {
+                val hijo = grupo.getChildAt(i)
+                if (hijo is TextClock) {
+                    val nombre = try {
+                        recursos(hijo.context).getResourceEntryName(hijo.id)
+                    } catch (e: Exception) {
+                        ""
+                    }
+                    val reloj = TextView(hijo.context)
+                    reloj.text = if (nombre.contains("meridiano")) "a. m." else "8:49"
+                    reloj.setTextColor(hijo.currentTextColor)
+                    reloj.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, hijo.textSize)
+                    reloj.typeface = hijo.typeface
+                    reloj.gravity = hijo.gravity
+                    reloj.layoutParams = hijo.layoutParams
+                    grupo.removeViewAt(i)
+                    grupo.addView(reloj, i)
+                    i++
+                    continue
+                }
+                if (hijo is ViewGroup) recorrer(hijo)
+                i++
             }
-            // TextClock arma su texto con el formato; un formato literal lo fija
-            // para la captura (fuera del telefono el reloj no corre).
-            val fijo = if (nombre.contains("meridiano")) "'a. m.'" else "'8:49'"
-            v.format12Hour = fijo
-            v.format24Hour = fijo
         }
-        if (v is ViewGroup) for (i in 0 until v.childCount) ponerHora(v.getChildAt(i))
+        recorrer(raiz)
     }
 
     private fun medir(ancho: Int, alto: Int, nombre: String): ViewGroup {
@@ -111,6 +130,11 @@ class MosaicoMedidasTest {
         )
         caja.layout(0, 0, w, h)
         ponerHora(caja)
+        caja.measure(
+            View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)
+        )
+        caja.layout(0, 0, w, h)
 
         val carpeta = File("build/evidencia").apply { mkdirs() }
         val mapa = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
