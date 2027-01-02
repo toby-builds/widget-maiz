@@ -870,7 +870,8 @@
         <FrameLayout
             android:id="@+id/modulo_versiculo"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/mosaico_alto_versiculo"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/mosaico_alto_versiculo"
             android:background="@drawable/velo_versiculo"
             android:clipToOutline="true">
             <ImageView
@@ -880,9 +881,16 @@
                 android:contentDescription="@null"
                 android:scaleType="centerCrop"
                 android:src="@drawable/versiculo_fondo" />
-            <LinearLayout
+            <ImageView
+                android:id="@+id/versiculo_velo"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="fitXY"
+                android:src="@drawable/velo_versiculo" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:padding="@dimen/mosaico_relleno_modulo">
                 <TextView
@@ -894,17 +902,20 @@
                     android:includeFontPadding="false"
                     android:letterSpacing="0.08"
                     android:maxLines="1"
+                    android:shadowColor="#CC000000"
+                    android:shadowDx="0"
+                    android:shadowDy="1"
+                    android:shadowRadius="2.5"
                     android:textColor="@color/ambar"
                     android:textSize="@dimen/mosaico_rotulo"
                     android:textStyle="bold" />
                 <TextView
                     android:id="@+id/texto_versiculo"
                     android:layout_width="match_parent"
-                    android:layout_height="0dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:layout_weight="1"
                     android:ellipsize="end"
-                    android:maxLines="2"
+                    android:maxLines="3"
                     android:textColor="@color/texto_oscuro"
                     android:textSize="@dimen/mosaico_texto_versiculo"
                     android:textStyle="italic" />

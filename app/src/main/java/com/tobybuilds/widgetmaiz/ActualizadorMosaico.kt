@@ -427,7 +427,7 @@ object ActualizadorMosaico {
         vistas.setViewVisibility(R.id.modulo_versiculo, View.VISIBLE)
         vistas.setTextViewText(
             R.id.rotulo_versiculo,
-            "📖 " + VersiculosMaiz.referenciaBonita(versiculo.referencia) + " · " + VersiculosMaiz.VERSION
+            VersiculosMaiz.referenciaBonita(versiculo.referencia) + " · " + VersiculosMaiz.VERSION
         )
         vistas.setTextColor(R.id.rotulo_versiculo, colorAmbar)
         vistas.setTextViewText(R.id.texto_versiculo, "«" + versiculo.texto + "»")

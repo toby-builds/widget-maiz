@@ -25,6 +25,26 @@ DENTRO = "spaRV1909_vpl.txt"
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(RAIZ, "app", "src", "main", "assets")
+# Lista escogida a mano (2 de enero de 2027): una referencia por linea, "PSA 46:1".
+# De aqui sale el versiculo del dia; el texto se busca en el mismo corpus.
+ESCOGIDOS = os.path.join(RAIZ, "herramientas", "versiculos_escogidos.txt")
+
+# Encabezados y colas que no son el versiculo: se quitan al escribir la lista escogida.
+# Son el titulo del salmo, la letra hebrea del 119, la nota musical de Habacuc y el
+# marco del dialogo de Zacarias. El texto del versiculo no se toca.
+QUITAR = {
+    "PSA 23:1": "Salmo de David.",
+    "PSA 27:1": "Salmo de David.",
+    "PSA 42:1": "Al Músico principal: Masquil á los hijos de Coré.",
+    "PSA 46:1": "Al Músico principal: de los hijos de Coré: Salmo sobre Alamoth.",
+    "PSA 62:1": "Al Músico principal: á Jeduthún: Salmo de David.",
+    "PSA 63:1": "Salmo de David, estando en el desierto de Judá.",
+    "PSA 103:1": "Salmo de David.",
+    "PSA 133:1": "Cántico gradual: de David.",
+    "PSA 119:105": "NUN.",
+    "HAB 3:19": "Al jefe de los cantores sobre mis instrumentos de cuerdas.",
+    "ZEC 4:6": "Entonces respondió y hablóme, diciendo: Esta es palabra de Jehová á Zorobabel, en que se dice:",
+}
 
 LIBROS_DEL_DIA = {
     "PSA", "PRO", "ISA", "MAT", "MAR", "LUK", "JOH", "ROM", "1CO", "2CO", "GAL",
@@ -138,6 +158,29 @@ def main():
         for libro, capitulo, verso, cuerpo in elegidos:
             salida.write("%s %d:%d|%s\n" % (libro, capitulo, verso, cuerpo))
     print("lista del dia: %s (%d bytes)" % (ruta_dia, os.path.getsize(ruta_dia)))
+
+    # Lista escogida: se copia el texto tal cual quedo en el corpus, sin retocar nada.
+    indice = {"%s %d:%d" % (l, c, v): cuerpo for l, c, v, cuerpo in versiculos}
+    with open(ESCOGIDOS, encoding="utf-8") as entrada:
+        pedidas = [linea.strip() for linea in entrada if linea.strip()]
+    escogidas = []
+    faltan = []
+    for referencia in pedidas:
+        if referencia in indice:
+            cuerpo = indice[referencia]
+            quitar = QUITAR.get(referencia)
+            if quitar:
+                cuerpo = cuerpo.replace(quitar, "").strip()
+            escogidas.append("%s|%s" % (referencia, cuerpo))
+        else:
+            faltan.append(referencia)
+    if faltan:
+        print("FALLO: no encontre %d referencias: %s" % (len(faltan), ", ".join(faltan[:10])), file=sys.stderr)
+        return 1
+    ruta_escogidas = os.path.join(ASSETS, "versiculos_escogidos.txt")
+    with open(ruta_escogidas, "w", encoding="utf-8") as salida:
+        salida.write("\n".join(escogidas) + "\n")
+    print("lista escogida: %s (%d versiculos, %d bytes)" % (ruta_escogidas, len(escogidas), os.path.getsize(ruta_escogidas)))
     return 0
 
 

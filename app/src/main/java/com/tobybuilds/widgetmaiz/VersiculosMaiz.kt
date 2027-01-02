@@ -11,7 +11,9 @@ import java.util.zip.GZIPInputStream
  * Los dos archivos los deja herramientas/preparar_biblia.py en app/src/main/assets,
  * a partir de la Reina Valera 1909 de eBible.org (dominio publico).
  *
- * - "versiculos_del_dia.txt": la lista de la que se escoge el del dia.
+ * - "versiculos_escogidos.txt": la lista de la que se escoge el del dia, escogida a
+ *   mano (180 versiculos, 2 de enero de 2027).
+ * - "versiculos_del_dia.txt": la lista automatica de antes, ya no se usa.
  * - "biblia_rv1909.txt.gz": la Biblia entera, por si algun dia se quiere que el del
  *   dia salga de todos los versiculos. Para eso se cambia ARCHIVO_EN_USO por
  *   ARCHIVO_COMPLETO y no hay que tocar nada mas.
@@ -23,7 +25,7 @@ import java.util.zip.GZIPInputStream
 object VersiculosMaiz {
 
     private const val ETIQUETA = "WidgetMaizVersiculo"
-    private const val ARCHIVO_DIA = "versiculos_del_dia.txt"
+    private const val ARCHIVO_DIA = "versiculos_escogidos.txt"
     private const val ARCHIVO_COMPLETO = "biblia_rv1909.txt.gz"
 
     // Para alternar toda la Biblia (opcion a), pon aqui ARCHIVO_COMPLETO.
